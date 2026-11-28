@@ -13,7 +13,7 @@ O front conversa **só com a API Spring Boot**: nunca chama o serviço do modelo
 | Resultado | `paginas/resultado.py` | operador | Faixa de risco em linguagem do usuário, o que a faixa significou nos dados de treino, pontuação do modelo (não é chance), principais fatores, aviso de apoio à decisão e botão **Solicitar revisão humana** |
 | Auditoria | `paginas/auditoria.py` | gestor/auditor | Histórico com filtros por período, usuário e faixa de risco, e pedidos de revisão |
 | Sobre o modelo | `paginas/transparencia.py` | todos | Model card para o usuário: dados, como ler a pontuação e as faixas, desempenho e limitações do modelo 1.0.0 |
-| Privacidade | `paginas/privacidade.py` | todos | Dados coletados, finalidade, retenção e quem acessa (provisório até o documento de governança) |
+| Privacidade | `paginas/privacidade.py` | todos | Dados coletados, finalidade, retenção e quem acessa (texto da seção 10 de `docs/governanca.md`) |
 
 Outros arquivos: `app.py` (entrada e menu por perfil), `api.py` (cliente da API), `campos.py` (os 10 atributos, rótulos e validação), `sessao.py` (token e usuário logado), `mock.py` (respostas do modo demonstração).
 

@@ -5,7 +5,7 @@ Sistema de apoio à decisão para UBS: alerta o risco de **baixo peso ao nascer*
 > Trabalho Final Integrado — Inteligência Artificial · Governança de Dados · Desenvolvimento Back-end (UNIFSA, Engenharia de Software).
 > **Contexto 4, Variante A.**
 
-> ⚠️ Este README é um esqueleto. Cada seção marcada com `TODO` deve ser preenchida pela frente responsável até 30/11.
+> ⚠️ A seção 6 (Governança) ainda está em `TODO` e deve ser preenchida pela frente responsável até 30/11.
 
 ## 1. Problema e usuário
 
@@ -13,7 +13,7 @@ Sistema de apoio à decisão para UBS: alerta o risco de **baixo peso ao nascer*
 - **Unidade de análise:** nascido vivo.
 - **Usuário:** equipe de saúde da família da UBS e agentes comunitários de saúde.
 - **Uso:** priorizar o acompanhamento pré-natal das gestantes com maior risco.
-- **Erro mais custoso:** TODO (falso negativo ou falso positivo, e por quê).
+- **Erro mais custoso:** o **falso negativo**. Uma gestante com risco real que o sistema classifica como baixo risco pode deixar de receber o acompanhamento prioritário, e o baixo peso ao nascer está ligado a complicações e à mortalidade neonatal. O falso positivo custa menos: uma consulta ou visita a mais. Por isso o modelo prioriza o **recall** e usa um limiar de decisão baixo (0,43), aceitando muitos falsos positivos.
 
 ## 2. Dados e fonte
 
@@ -39,11 +39,37 @@ SINASC (CSV) → tratamento e governança → treino (scikit-learn Pipeline)
 
 ## 4. Resultados do modelo
 
-TODO: métricas no conjunto de teste, comparação com o baseline, limiar e faixas de risco. Detalhes no [model card](docs/model-card.md).
+**Modelo:** Random Forest balanceado (`class_weight="balanced"`, 100 árvores, profundidade máxima 12), dentro de um Pipeline do scikit-learn com o pré-processamento. Versão 1.0.0. Foi treinado com 96.624 registros e avaliado uma única vez nos 24.156 registros de teste, separados antes de qualquer ajuste.
+
+**Métrica principal:** recall da classe "baixo peso", porque o erro mais custoso é o falso negativo (seção 1). O limiar de decisão foi fixado em **0,43** na validação cruzada, sem olhar o conjunto de teste.
+
+**Resultado no conjunto de teste (limiar 0,43):**
+
+- **Recall:** 0,7398. O modelo encontra cerca de 74% dos bebês com baixo peso.
+- **Precision:** 0,1263. Só cerca de 1 em cada 8 alertas é um caso real.
+- **F2-score:** 0,3753. **Average Precision:** 0,2719. **ROC-AUC:** 0,6407.
+- **Matriz de confusão:** 1.845 acertos e 649 casos perdidos entre os bebês com baixo peso; 8.901 acertos e 12.761 falsos alarmes entre os demais.
+
+**Comparação com o baseline:** o `DummyClassifier` (sempre "sem baixo peso") tem recall 0, Average Precision 0,1032 (igual à prevalência de 10,32%) e ROC-AUC 0,5. O modelo é melhor que o acaso, mas a capacidade de separar os casos é **limitada**.
+
+**Faixas de risco:** o score (de 0 a 1, **não é probabilidade** nem chance) é dividido em três faixas, com limites calculados por percentis nas predições de validação cruzada do treino. No conjunto de teste:
+
+- **BAIXO:** 49,7% das gestantes; 7,2% delas tiveram bebê com baixo peso.
+- **MÉDIO:** 34,3% das gestantes; 9,5% com baixo peso.
+- **ALTO:** 15,9% das gestantes; 21,9% com baixo peso (o dobro da média). Essa faixa reúne 33,8% de todos os casos.
+
+As faixas servem para ordenar a prioridade de acompanhamento e não equivalem ao limiar de 0,43. Detalhes no [model card](docs/model-card.md) e em [`ml/modelagem.md`](ml/modelagem.md).
 
 ## 5. Limitações
 
-TODO
+- **Desempenho limitado:** ROC-AUC de 0,64 e muitos falsos positivos. O sistema apoia a priorização, mas **não serve para diagnóstico nem triagem clínica**.
+- **Score não calibrado:** a pontuação ordena as gestantes, mas não é a chance de o bebê nascer com baixo peso. O front mostra só a pontuação e a faixa.
+- **Atributos limitados:** só entram os dez dados disponíveis no pré-natal. Fatores importantes, como peso e altura da mãe, tabagismo e hipertensão, não estão na base. O total de consultas e a duração da gestação só são conhecidos no parto e foram removidos para evitar vazamento.
+- **Vieses:** raça/cor da mãe foi excluída por minimização de dados sensíveis, mas isso não garante que o modelo esteja livre de vieses. O desempenho por subgrupo não foi avaliado.
+- **Base restrita:** município de São Paulo, ano de 2024. O modelo não tem validação externa nem clínica e pode não funcionar em outra população ou período.
+- **Faixas experimentais:** os limites vêm de percentis do treino e a proporção de gestantes em cada faixa pode mudar com dados novos.
+- **Dados ausentes:** pouca informação de treino com tipo de gravidez ignorado. A sensibilidade a campos ausentes foi testada em um único registro fictício.
+- **Qualidade do registro:** os dados são retrospectivos e têm inconsistências (seção 5 de [`docs/governanca.md`](docs/governanca.md)).
 
 ## 6. Conformidade com a LGPD
 
@@ -51,7 +77,35 @@ TODO: resumo. Detalhes no [documento de governança](docs/governanca.md).
 
 ## 7. Como executar
 
-TODO: pré-requisitos, variáveis de ambiente, banco de dados, autenticação e comandos para subir cada parte (ou `docker compose up`).
+### Com Docker (recomendado)
+
+Pré-requisito: Docker com o Compose.
+
+1. Copie o arquivo de exemplo e preencha os valores, principalmente o `JWT_SECRET` (32 caracteres ou mais) e o gestor inicial (`ADMIN_EMAIL` e `ADMIN_PASSWORD`):
+
+   ```
+   cp .env.example .env
+   ```
+
+2. Suba tudo:
+
+   ```
+   docker compose up --build
+   ```
+
+3. Acesse:
+   - **Front-end:** http://localhost:8501
+   - **API (Swagger):** http://localhost:8080/swagger-ui.html
+
+O PostgreSQL sobe junto, e o Flyway cria as tabelas na primeira execução. Para entrar, use o gestor definido no `.env`. Os operadores são cadastrados por ele.
+
+> O serviço do modelo (`ml/service`) entra no `docker-compose.yml` quando o `ml/Dockerfile` estiver pronto. Até lá, as predições não funcionam pela API. Para ver as telas, use `API_MOCK=1` no `.env`.
+
+### Cada parte separada
+
+- **Back-end:** [`backend/README.md`](backend/README.md) (Java 21, Maven e PostgreSQL pelo `backend/docker-compose.dev.yml`).
+- **Front-end:** [`frontend/README.md`](frontend/README.md) (Python 3.13 e Streamlit).
+- **Modelo:** [`ml/README.md`](ml/README.md) (o treino precisa do `DNRE2024.csv` em `data/raw/`, veja [`data/README.md`](data/README.md)).
 
 ## 8. Equipe
 
@@ -77,5 +131,8 @@ O grupo é capaz de explicar e defender todo o conteúdo entregue.
 
 ## 10. Referências e fontes
 
-- SINASC — Prefeitura de São Paulo, dados abertos. TODO: link e data de acesso.
-- TODO: bibliotecas e artigos de terceiros utilizados.
+- **Dados:** SINASC — Sistema de Informações sobre Nascidos Vivos. Prefeitura de São Paulo, Secretaria Municipal da Saúde. Arquivo `DNRE2024.csv` e dicionário de dados. Disponível em: <https://prefeitura.sp.gov.br/web/saude/w/epidemiologia_e_informacao/nascidos_vivos/306422>. Acesso em: novembro de 2026.
+- **Legislação:** Lei nº 13.709/2018 (Lei Geral de Proteção de Dados Pessoais — LGPD).
+- **Modelo e dados (Python):** pandas, NumPy, SciPy, scikit-learn, joblib, SHAP, matplotlib, Jupyter, FastAPI, Uvicorn e Pydantic (versões em [`ml/requirements.txt`](ml/requirements.txt)).
+- **Back-end (Java):** Spring Boot 3.3 (Web, Security, Data JPA e Validation), Flyway, PostgreSQL, H2 (testes), JJWT e springdoc-openapi (versões em [`backend/pom.xml`](backend/pom.xml)).
+- **Front-end:** Streamlit, Requests e pandas (versões em [`frontend/requirements.txt`](frontend/requirements.txt)).
