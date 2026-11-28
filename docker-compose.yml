@@ -1,31 +1,56 @@
-# Esqueleto. Descomentar cada serviço quando o seu Dockerfile existir.
-# Objetivo: subir banco + serviço do modelo (Python) + API (Spring Boot) com um só comando.
+# Sobe o sistema inteiro com um comando: docker compose up --build
+# Antes, copie .env.example para .env e preencha os valores.
 #
-# services:
-#   db:
-#     image: postgres:16
-#     environment:
-#       POSTGRES_DB: sinasc
-#       POSTGRES_USER: ${DB_USER}
-#       POSTGRES_PASSWORD: ${DB_PASSWORD}
-#     ports: ["5432:5432"]
-#
-#   model-service:        # ml/service (FastAPI + .joblib)
-#     build: ./ml
-#     ports: ["8000:8000"]
-#
-#   api:                  # backend (Spring Boot)
-#     build: ./backend
-#     environment:
-#       DB_URL: jdbc:postgresql://db:5432/sinasc
-#       MODEL_SERVICE_URL: http://model-service:8000
-#       JWT_SECRET: ${JWT_SECRET}
-#     depends_on: [db, model-service]
-#     ports: ["8080:8080"]
-#
-#   frontend:             # frontend (Streamlit)
-#     build: ./frontend
-#     environment:
-#       API_URL: http://api:8080
-#     depends_on: [api]
-#     ports: ["8501:8501"]
+# O serviço do modelo (model-service) está comentado até existir ml/service + ml/Dockerfile.
+# Quando existir, descomente o bloco e a linha "model-service" em depends_on da api.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: sinasc
+      POSTGRES_USER: ${DB_USER:-sinasc}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sinasc}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-sinasc} -d sinasc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # model-service:        # ml/service (FastAPI + .joblib)
+  #   build: ./ml
+  #   ports:
+  #     - "8000:8000"
+
+  api:                    # backend (Spring Boot); o Flyway cria as tabelas na primeira subida
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/sinasc
+      DB_USER: ${DB_USER:-sinasc}
+      DB_PASSWORD: ${DB_PASSWORD:-sinasc}
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no .env (32 caracteres ou mais)}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      MODEL_SERVICE_URL: http://model-service:8000
+    depends_on:
+      db:
+        condition: service_healthy
+      # model-service:
+      #   condition: service_started
+    ports:
+      - "8080:8080"
+
+  frontend:               # frontend (Streamlit); chama a API pelo nome do serviço
+    build: ./frontend
+    environment:
+      API_URL: http://api:8080
+      API_MOCK: ${API_MOCK:-0}
+    depends_on:
+      - api
+    ports:
+      - "8501:8501"
+
+volumes:
+  dbdata:
