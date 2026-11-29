@@ -1,3 +1,4 @@
+
 package br.edu.unifsa.sinasc.analise;
 
 import java.time.Instant;
@@ -15,6 +16,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.edu.unifsa.sinasc.analise.PredicaoDtos.PredicaoResponse;
+import br.edu.unifsa.sinasc.analise.PredicaoDtos.RevisaoResponse;
 import br.edu.unifsa.sinasc.modelo.DadosPredicao;
 import br.edu.unifsa.sinasc.modelo.ModeloClient;
 import br.edu.unifsa.sinasc.modelo.ResultadoModelo;
@@ -27,6 +29,7 @@ public class PredicaoService {
 
     private final RegistroAnaliseService registroService;
     private final PredicaoRepository predicaoRepository;
+    private final RevisaoHumanaRepository revisaoRepository;
     private final UsuarioRepository usuarioRepository;
     private final ModeloClient modeloClient;
     private final ObjectMapper objectMapper;
@@ -34,23 +37,24 @@ public class PredicaoService {
     public PredicaoService(
             RegistroAnaliseService registroService,
             PredicaoRepository predicaoRepository,
+            RevisaoHumanaRepository revisaoRepository,
             UsuarioRepository usuarioRepository,
             ModeloClient modeloClient,
             ObjectMapper objectMapper) {
 
         this.registroService = registroService;
         this.predicaoRepository = predicaoRepository;
+        this.revisaoRepository = revisaoRepository;
         this.usuarioRepository = usuarioRepository;
         this.modeloClient = modeloClient;
         this.objectMapper = objectMapper;
     }
 
-    public PredicaoDtos.PredicaoResponse gerar(Long registroId, AuthUser logado) {
+    public PredicaoResponse gerar(Long registroId, AuthUser logado) {
 
         // A busca também verifica se o usuário pode acessar o registro.
         RegistroAnalise registro = registroService.buscar(registroId, logado);
 
-        // A chamada externa ocorre antes da transação de gravação do repository.
         DadosPredicao dados = DadosPredicao.de(registro);
         ResultadoModelo resultado = modeloClient.prever(dados);
 
@@ -66,11 +70,55 @@ public class PredicaoService {
 
         Predicao salva = predicaoRepository.save(predicao);
 
-        
-        return PredicaoDtos.PredicaoResponse.de(salva);
+        return PredicaoResponse.de(salva, false);
     }
 
-    public Page<PredicaoDtos.PredicaoResponse> listar( 
+    public RevisaoResponse solicitarRevisao(
+            Long predicaoId,
+            String motivo,
+            AuthUser logado) {
+
+        Predicao predicao = predicaoRepository.findById(predicaoId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Predição não encontrada."));
+
+        // Somente o proprietário da predição pode solicitar revisão.
+        if (!predicao.getUsuario().getId().equals(logado.id())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Você não tem permissão para solicitar revisão desta predição.");
+        }
+
+        if (motivo == null || motivo.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O motivo da revisão é obrigatório.");
+        }
+
+        if (revisaoRepository.existsByPredicaoIdAndStatus(
+                predicaoId, StatusRevisao.PENDENTE)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Já existe uma revisão pendente para esta predição.");
+        }
+
+        RevisaoHumana revisao = new RevisaoHumana();
+        revisao.setPredicao(predicao);
+        revisao.setSolicitante(usuarioRepository.getReferenceById(logado.id()));
+        revisao.setStatus(StatusRevisao.PENDENTE);
+        revisao.setMotivo(motivo.trim());
+
+        revisaoRepository.save(revisao);
+
+        return new RevisaoResponse(
+                predicaoId,
+                StatusRevisao.PENDENTE,
+                motivo.trim());
+    }
+
+    public Page<PredicaoResponse> listar(
             Long usuarioId,
             FaixaRisco faixaRisco,
             Instant inicio,
@@ -80,8 +128,7 @@ public class PredicaoService {
         if (inicio != null && fim != null && inicio.isAfter(fim)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "A data inicial não pode ser posterior à data final."
-            );
+                    "A data inicial não pode ser posterior à data final.");
         }
 
         Specification<Predicao> filtro = (root, query, cb) -> {
@@ -89,33 +136,32 @@ public class PredicaoService {
 
             if (usuarioId != null) {
                 condicoes.add(
-                        cb.equal(root.get("usuario").get("id"), usuarioId)
-                );
+                        cb.equal(root.get("usuario").get("id"), usuarioId));
             }
 
             if (faixaRisco != null) {
                 condicoes.add(
-                        cb.equal(root.get("faixaRisco"), faixaRisco)
-                );
+                        cb.equal(root.get("faixaRisco"), faixaRisco));
             }
 
             if (inicio != null) {
                 condicoes.add(
-                        cb.greaterThanOrEqualTo(root.get("criadoEm"), inicio)
-                );
+                        cb.greaterThanOrEqualTo(root.get("criadoEm"), inicio));
             }
 
             if (fim != null) {
                 condicoes.add(
-                        cb.lessThanOrEqualTo(root.get("criadoEm"), fim)
-                );
+                        cb.lessThanOrEqualTo(root.get("criadoEm"), fim));
             }
 
             return cb.and(condicoes.toArray(new Predicate[0]));
         };
 
-
         return predicaoRepository.findAll(filtro, pageable)
-        .map(PredicaoDtos.PredicaoResponse::de); 
+                .map(predicao -> PredicaoResponse.de(
+                        predicao,
+                        revisaoRepository.existsByPredicaoIdAndStatus(
+                                predicao.getId(),
+                                StatusRevisao.PENDENTE)));
     }
 }

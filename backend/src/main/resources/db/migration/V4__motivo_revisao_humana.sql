@@ -1,0 +1,2 @@
+ALTER TABLE revisao_humana
+ADD COLUMN motivo TEXT NOT NULL DEFAULT '';

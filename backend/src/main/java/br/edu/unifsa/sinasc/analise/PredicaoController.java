@@ -13,12 +13,16 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.unifsa.sinasc.auditoria.AuditoriaService;
+import br.edu.unifsa.sinasc.analise.PredicaoDtos.PredicaoResponse;
+import br.edu.unifsa.sinasc.analise.PredicaoDtos.RevisaoRequest;
+import br.edu.unifsa.sinasc.analise.PredicaoDtos.RevisaoResponse;
 import br.edu.unifsa.sinasc.security.AuthUser;
 import br.edu.unifsa.sinasc.security.Permissoes;
 import io.swagger.v3.oas.annotations.Operation;
@@ -45,11 +49,11 @@ public class PredicaoController {
     @PostMapping("/registros/{registroId}/predicoes")
     @PreAuthorize(Permissoes.OPERADOR)
     @ResponseStatus(HttpStatus.CREATED)
-    public PredicaoDtos.PredicaoResponse gerar(
+    public PredicaoResponse gerar(
             @PathVariable Long registroId,
             @AuthenticationPrincipal AuthUser logado) {
 
-        PredicaoDtos.PredicaoResponse resposta =
+        PredicaoResponse resposta =
                 predicaoService.gerar(registroId, logado);
 
         auditoriaService.registrar(
@@ -60,10 +64,30 @@ public class PredicaoController {
         return resposta;
     }
 
+    @Operation(summary = "Solicita revisão humana de uma predição")
+    @PostMapping("/predicoes/{id}/revisao")
+    @PreAuthorize(Permissoes.OPERADOR)
+    @ResponseStatus(HttpStatus.CREATED)
+    public RevisaoResponse solicitarRevisao(
+            @PathVariable Long id,
+            @RequestBody RevisaoRequest request,
+            @AuthenticationPrincipal AuthUser logado) {
+
+        RevisaoResponse resposta =
+                predicaoService.solicitarRevisao(id, request.motivo(), logado);
+
+        auditoriaService.registrar(
+                logado.id(),
+                "REVISAO_SOLICITAR",
+                "predicao/" + id);
+
+        return resposta;
+    }
+
     @Operation(summary = "Lista predições com filtros")
     @GetMapping("/predicoes")
     @PreAuthorize(Permissoes.GESTOR_AUDITOR)
-    public Page<PredicaoDtos.PredicaoResponse> listar(
+    public Page<PredicaoResponse> listar(
             @RequestParam(required = false) Long usuarioId,
             @RequestParam(required = false) FaixaRisco faixaRisco,
             @RequestParam(required = false) Instant inicio,
@@ -79,7 +103,6 @@ public class PredicaoController {
                 faixaRisco,
                 inicio,
                 fim,
-                pageable
-        );
+                pageable);
     }
 }

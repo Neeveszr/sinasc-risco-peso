@@ -17,9 +17,13 @@ public final class PredicaoDtos {
             FaixaRisco faixaRisco,
             JsonNode fatores,
             String versaoModelo,
-            Instant criadoEm
+            Instant criadoEm,
+            boolean revisaoSolicitada
     ) {
-        public static PredicaoResponse de(Predicao predicao) {
+        public static PredicaoResponse de(
+                Predicao predicao,
+                boolean revisaoSolicitada) {
+
             return new PredicaoResponse(
                     predicao.getId(),
                     predicao.getRegistroAnalise().getId(),
@@ -28,8 +32,19 @@ public final class PredicaoDtos {
                     predicao.getFaixaRisco(),
                     predicao.getFatoresShap(),
                     predicao.getVersaoModelo(),
-                    predicao.getCriadoEm()
+                    predicao.getCriadoEm(),
+                    revisaoSolicitada
             );
         }
+    }
+
+    public record RevisaoRequest(String motivo) {
+    }
+
+    public record RevisaoResponse(
+            Long predicaoId,
+            StatusRevisao status,
+            String motivo
+    ) {
     }
 }
