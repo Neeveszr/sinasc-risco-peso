@@ -1,0 +1,7 @@
+# Só service/, src/ e artifacts/ entram na imagem do serviço
+notebooks/
+**/__pycache__/
+**/.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/

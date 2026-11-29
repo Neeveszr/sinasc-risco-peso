@@ -99,7 +99,7 @@ Pré-requisito: Docker com o Compose.
 
 O PostgreSQL sobe junto, e o Flyway cria as tabelas na primeira execução. Para entrar, use o gestor definido no `.env`. Os operadores são cadastrados por ele.
 
-> O serviço do modelo (`ml/service`) entra no `docker-compose.yml` quando o `ml/Dockerfile` estiver pronto. Até lá, as predições não funcionam pela API. Para ver as telas, use `API_MOCK=1` no `.env`.
+> O compose sobe quatro serviços: o banco, o serviço do modelo (`ml/service`, porta 8000, com documentação em http://localhost:8000/docs), a API e o front. A API só sobe depois que o banco e o modelo responderem. Para ver as telas sem a API, use `API_MOCK=1` no `.env`.
 
 ### Cada parte separada
 
