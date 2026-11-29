@@ -9,7 +9,7 @@ Responsáveis: Rodolfo Dheymison (segurança e usuários), Carlos Arthur (domín
 - CRUD dos registros de análise, consultas individuais e listagens.
 - Autenticação por e-mail e senha com JWT, senhas com BCrypt.
 - Perfis `operador` e `gestor/auditor`, selecionados no back-end.
-- Cada previsão gera um novo registro (registro, usuário, resultado, probabilidade, faixa, fatores, versão do modelo, data/hora), sem sobrescrever o histórico.
+- Cada previsão gera um novo registro (registro, usuário, resultado, score, faixa, fatores, versão do modelo, data/hora), sem sobrescrever o histórico.
 - Validação de entrada (inclusive as regras de qualidade da governança) e erros padronizados.
 - Documentação Swagger/OpenAPI.
 
@@ -156,10 +156,10 @@ Formato RFC 7807 (`application/problem+json`): `title`, `status`, `detail`. Falh
 - **Banco:** suas migrations começam em `V3__...sql` (a `V1` cria `usuario` e `log_acesso`; a `V2` ajusta a auditoria de falhas de login). Use `usuario_id BIGINT REFERENCES usuario(id)` nas suas tabelas.
 - **Pacotes:** cada um trabalha nos seus (`registro/`, `predicao/` para o Carlos), para evitar conflitos no Git.
 
-## Decisões provisórias (aguardam a equipe)
+## Decisões e pendências
 
-- A matriz de acesso da governança (seção 6) ainda está em `TODO`; os perfis seguem o que foi combinado e ficam num ponto único (`Permissoes`).
-- O cadastro público foi removido: só o gestor/auditor cria contas. A matriz de papéis da governança (seção 6) deve refletir isso. Se o grupo decidir reabrir o cadastro, é preciso recriar a rota e liberá-la no `SecurityConfig`.
+- A matriz de papéis × recursos está definida em `docs/governanca.md` (seção 7). No código, as permissões ficam num ponto único (`security/Permissoes.java`).
+- O cadastro público foi removido (PR #12), conforme a decisão registrada na governança: só o gestor/auditor cria contas. Para reabri-lo seria preciso recriar a rota e liberá-la no `SecurityConfig`.
 - Ainda não há limite de tentativas de login (bloqueio ou atraso após várias falhas). As falhas só são registradas para auditoria.
 - Exclusão de usuário é lógica (desativação), porque predições e auditoria referenciam o usuário.
 
