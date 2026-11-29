@@ -1,8 +1,5 @@
 # Sobe o sistema inteiro com um comando: docker compose up --build
 # Antes, copie .env.example para .env e preencha os valores.
-#
-# O serviço do modelo (model-service) está comentado até existir ml/service + ml/Dockerfile.
-# Quando existir, descomente o bloco e a linha "model-service" em depends_on da api.
 
 services:
   db:
@@ -19,10 +16,19 @@ services:
       timeout: 5s
       retries: 10
 
-  # model-service:        # ml/service (FastAPI + .joblib)
-  #   build: ./ml
-  #   ports:
-  #     - "8000:8000"
+  model-service:          # ml/service (FastAPI + modelo .joblib); a imagem precisa de ml/src e ml/artifacts
+    build:
+      context: ./ml
+      dockerfile: service/Dockerfile
+    environment:
+      MODELO_MOCK: ${MODELO_MOCK:-0}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
   api:                    # backend (Spring Boot); o Flyway cria as tabelas na primeira subida
     build: ./backend
@@ -37,8 +43,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-      # model-service:
-      #   condition: service_started
+      model-service:
+        condition: service_healthy
     ports:
       - "8080:8080"
 
