@@ -65,13 +65,17 @@ docker run -p 8501:8501 -e API_URL=http://host.docker.internal:8080 sinasc-front
 
 A hospedagem precisa aceitar **WebSocket** (o Streamlit depende disso).
 
-## Contrato proposto com o back-end (rotas de predição)
+## Rotas do back-end usadas pelo front
 
-O login (`POST /api/auth/login`) e a lista de usuários usada no filtro da Auditoria (`GET /api/usuarios`) já existem. As rotas abaixo são a **proposta** do front para o Carlos e o JP; o front já usa esse formato no modo demonstração. Se o formato final mudar, o ajuste fica em `api.py` e `campos.py`.
+Todas as chamadas ficam em `api.py`. Os campos vão em camelCase; o back-end converte para as colunas do SINASC antes de chamar o serviço do modelo. Campo categórico não informado vai como `null`. `mesInicioPrenatal: null` significa **pré-natal não iniciado ou não informado**. Faixa etária usa hífen (`25-29`).
 
-Os campos chegam em camelCase; o back-end converte para as colunas do SINASC antes de chamar o serviço do modelo (o mapeamento está em `campos.py`). Campo categórico não informado vai como `null`. `mesInicioPrenatal: null` significa **pré-natal não iniciado**. Faixa etária usa hífen (`25-29`).
+- `POST /api/auth/login`: login, devolve o token JWT e o usuário.
+- `GET /api/usuarios`: lista de usuários (só gestor/auditor), usada no filtro e para mostrar o nome na Auditoria.
+- `POST /api/registros` e depois `POST /api/registros/{id}/predicoes`: a predição é feita em duas chamadas. A primeira salva os 10 atributos (validação do `RegistroRequest`, erro 422 com a lista de campos); a segunda chama o modelo e grava a predição (erro 503 se o modelo estiver fora do ar).
+- `GET /api/predicoes` (só gestor/auditor): histórico paginado. Filtros `inicio` e `fim` (instantes em UTC; o front converte os dias escolhidos no horário de Brasília), `usuarioId`, `faixaRisco` (`BAIXO`, `MEDIO`, `ALTO`), `page`, `size` e `sort=criadoEm,desc`.
+- `POST /api/predicoes/{id}/revisao`: pedido de revisão humana, com corpo `{"motivo": "texto opcional"}`. **Ainda não existe no back-end**; até lá a tela mostra que a revisão não está disponível.
 
-### `POST /api/predicoes` (operador)
+Corpo do registro:
 
 ```json
 {
@@ -99,37 +103,32 @@ Os campos chegam em camelCase; o back-end converte para as colunas do SINASC ant
 | `partosCesareos` | `QTDPARTCES` | 0 a 15 |
 | `filhosVivos` | `QTDFILVIVO` | 0 a 15 |
 | `perdasFetais` | `QTDFILMORT` | 0 a 15 |
-| `mesInicioPrenatal` | `MESPRENAT` | 1 a 9 ou `null` (não iniciado) |
+| `mesInicioPrenatal` | `MESPRENAT` | 1 a 9 ou `null` (não iniciado ou não informado) |
 
-Regra de consistência validada no front (e que deve valer também na API): `partosNormais + partosCesareos <= gestacoesAnteriores`.
+Regra de consistência validada no front e no back-end: `partosNormais + partosCesareos <= gestacoesAnteriores`.
 
 O tipo de gravidez é obrigatório no front porque o modelo trata "não informado" como sinal de risco alto (`ml/modelagem.md`): deixar o campo em branco por descuido mudaria o resultado.
 
-Resposta `201`:
+Resposta da predição (`201`):
 
 ```json
 {
   "id": 15,
-  "score": 0.87,
+  "registroAnaliseId": 15,
+  "usuarioId": 2,
+  "score": 0.887262,
   "faixaRisco": "ALTO",
   "fatores": [
-    {"atributo": "tipoGravidez", "descricao": "Gravidez dupla (gêmeos)", "efeito": "AUMENTA", "impacto": 0.41}
+    {"campo": "tipoGravidez", "rotulo": "Tipo de gravidez", "valor": 2, "impacto": 0.3438, "direcao": "AUMENTA"}
   ],
   "versaoModelo": "1.0.0",
-  "criadoEm": "2026-11-25T14:03:00Z",
-  "revisaoSolicitada": false
+  "criadoEm": "2026-11-29T14:03:00Z"
 }
 ```
 
-`score` vai de 0 a 1 e **não é probabilidade** (o modelo não é calibrado): o front mostra a faixa e a pontuação, nunca um percentual de chance. `faixaRisco` é `BAIXO`, `MEDIO` ou `ALTO` e vem pronta do serviço do modelo, com os limites do `ml/artifacts/metadata.json`. `efeito` é `AUMENTA` ou `REDUZ` (o `direcao` do serviço do modelo). `descricao` é o texto mostrado ao usuário. O `impacto` só serve para ordenar os fatores e não é exibido.
+`score` vai de 0 a 1 e **não é probabilidade** (o modelo não é calibrado): o front mostra a faixa e a pontuação, nunca um percentual de chance. `faixaRisco` vem pronta do serviço do modelo, com os limites do `ml/artifacts/metadata.json`. Cada fator vira um texto como "Tipo de gravidez: Dupla (gêmeos)" (`campos.descrever_fator`), com a seta de `direcao`. O `impacto` só serve para ordenar os fatores e não é exibido.
 
-### `POST /api/predicoes/{id}/revisao` (operador)
-
-Corpo `{"motivo": "texto opcional"}`. Resposta `201`. Marca `revisaoSolicitada = true` na predição.
-
-### `GET /api/predicoes` (gestor/auditor)
-
-Parâmetros opcionais: `inicio` e `fim` (datas `AAAA-MM-DD`, **no horário de Brasília**), `usuarioId`, `faixa` (`BAIXO`, `MEDIO`, `ALTO`), `page`, `size`, `sort=criadoEm,desc`. Resposta: página do Spring (`content`, `totalElements`, ...), com cada item igual à resposta do `POST` mais `usuarioId` e `usuarioNome`.
+A resposta ainda não traz `revisaoSolicitada`; o front considera `false` quando o campo não vem.
 
 ## Uso de IA generativa
 

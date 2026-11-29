@@ -49,11 +49,10 @@ fatores = resultado.get("fatores") or []
 if not fatores:
     st.caption("O modelo não informou fatores para esta predição.")
 for fator in fatores:
-    aumenta = fator.get("efeito") == "AUMENTA"
+    aumenta = fator.get("direcao") == "AUMENTA"
     seta = ":material/arrow_upward:" if aumenta else ":material/arrow_downward:"
     efeito = "aumenta o risco" if aumenta else "reduz o risco"
-    nome = fator.get("descricao") or campos.ROTULOS.get(fator.get("atributo"), fator.get("atributo"))
-    st.markdown(f"{seta} **{nome}**: {efeito}")
+    st.markdown(f"{seta} **{campos.descrever_fator(fator)}** ({efeito})")
 
 criado = pd.Timestamp(resultado["criadoEm"]).tz_convert("America/Sao_Paulo")
 st.caption(f"Predição nº {resultado['id']} · {criado:%d/%m/%Y %H:%M} · versão do modelo: {resultado['versaoModelo']}")

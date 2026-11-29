@@ -129,3 +129,83 @@ def test_faixas_do_mock_seguem_os_limites_do_modelo():
     assert mock._faixa(0.44) == "BAIXO"  # acima do limiar 0,43 da classe, mas a faixa é BAIXO
     assert mock._faixa(mock.LIMITE_MEDIO) == "MEDIO"
     assert mock._faixa(mock.LIMITE_ALTO) == "ALTO"
+
+
+def test_resultado_mostra_fator_com_o_valor_do_formulario():
+    at = entrar("operador@ubs.sp.gov.br")
+    at.selectbox(key="tipoGravidez").select(2)
+    botao(at, "Calcular risco").click().run()
+    assert "Tipo de gravidez: Dupla (gêmeos)" in textos(at)
+
+
+def test_descrever_fator():
+    assert campos.descrever_fator({"campo": "tipoGravidez", "valor": 2}) == "Tipo de gravidez: Dupla (gêmeos)"
+    assert campos.descrever_fator({"campo": "tipoGravidez", "valor": None}) == "Tipo de gravidez: não informado"
+    assert campos.descrever_fator({"campo": "mesInicioPrenatal", "valor": None}).endswith("não iniciado ou não informado")
+    assert campos.descrever_fator({"campo": "mesInicioPrenatal", "valor": 3}).endswith("3º mês")
+    assert campos.descrever_fator({"campo": "filhosVivos", "valor": 1}) == "Filhos vivos: 1"
+    assert campos.descrever_fator({"campo": "outro", "rotulo": "Outro", "valor": "x"}) == "Outro: x"
+
+
+class _Resposta:
+    def __init__(self, corpo, status=200):
+        self.corpo, self.status_code = corpo, status
+        self.ok = status < 400
+        self.content = b"x"
+
+    def json(self):
+        return self.corpo
+
+
+def _api_real(monkeypatch, respostas):
+    """api.py fora do modo demo, com o requests trocado por respostas prontas."""
+    import api
+
+    chamadas = []
+
+    def falso(metodo, url, **kwargs):
+        chamadas.append((metodo, url.removeprefix(api.config.API_URL), kwargs))
+        return respostas.pop(0)
+
+    monkeypatch.setattr(api.config, "MODO_DEMO", False)
+    monkeypatch.setattr(api.requests, "request", falso)
+    return api, chamadas
+
+
+def test_criar_predicao_salva_o_registro_e_depois_pede_a_predicao(monkeypatch):
+    predicao = {"id": 5, "registroAnaliseId": 7, "usuarioId": 2, "score": 0.6, "faixaRisco": "ALTO",
+                "fatores": [], "versaoModelo": "1.0.0", "criadoEm": "2026-11-29T12:00:00Z"}
+    api, chamadas = _api_real(monkeypatch, [_Resposta({"id": 7}, 201), _Resposta(predicao, 201)])
+
+    resultado = api.criar_predicao("tok", {"tipoGravidez": 1})
+
+    assert [(m, c) for m, c, _ in chamadas] == [("POST", "/api/registros"), ("POST", "/api/registros/7/predicoes")]
+    assert chamadas[0][2]["json"] == {"tipoGravidez": 1}
+    assert resultado["revisaoSolicitada"] is False
+
+
+def test_listar_predicoes_manda_faixa_e_datas_como_instante(monkeypatch):
+    from datetime import date
+
+    api, chamadas = _api_real(monkeypatch, [_Resposta({"content": [{"id": 1}], "totalElements": 1})])
+
+    pagina = api.listar_predicoes("tok", date(2026, 11, 1), date(2026, 11, 29), 3, "ALTO")
+
+    params = chamadas[0][2]["params"]
+    assert params["faixaRisco"] == "ALTO" and "faixa" not in params
+    assert params["inicio"] == "2026-11-01T03:00:00Z"            # 00:00 em Brasília
+    assert params["fim"].startswith("2026-11-30T02:59:59")        # 23:59:59 em Brasília
+    assert params["usuarioId"] == 3
+    assert pagina["content"][0]["revisaoSolicitada"] is False
+
+
+def test_erro_de_validacao_mostra_o_rotulo_do_campo(monkeypatch):
+    corpo = {"detail": "Dados de entrada inválidos", "erros": [{"campo": "mesInicioPrenatal", "mensagem": "deve ser de 1 a 9"}]}
+    api, _ = _api_real(monkeypatch, [_Resposta(corpo, 422)])
+
+    try:
+        api.criar_predicao("tok", {})
+        raise AssertionError("deveria ter dado erro")
+    except api.ApiErro as erro:
+        assert erro.status == 422
+        assert erro.erros == ["Mês da gestação em que o pré-natal começou: deve ser de 1 a 9"]

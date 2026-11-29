@@ -6,7 +6,6 @@ para desenvolver e testar as telas. A tela mostra um aviso de demonstração.
 
 import random
 from datetime import datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
 
 VERSAO_DEMO = "demo"
 
@@ -14,8 +13,6 @@ _USUARIOS = {
     "operador": {"id": 2, "nome": "Operador Demo", "perfil": "OPERADOR"},
     "gestor": {"id": 1, "nome": "Gestor Demo", "perfil": "GESTOR_AUDITOR"},
 }
-
-_FUSO = ZoneInfo("America/Sao_Paulo")
 
 _historico = []
 _proximo_id = 1
@@ -65,51 +62,63 @@ def _calcular(dados):
 
     gravidez = dados.get("tipoGravidez")
     if gravidez == 2:
-        contribuicoes.append(("tipoGravidez", "Gravidez dupla (gêmeos)", 0.50))
+        contribuicoes.append(("tipoGravidez", 0.50))
     elif gravidez == 3:
-        contribuicoes.append(("tipoGravidez", "Gravidez tripla ou mais", 0.55))
+        contribuicoes.append(("tipoGravidez", 0.55))
     elif gravidez is None:
-        contribuicoes.append(("tipoGravidez", "Tipo de gravidez não informado", 0.39))
+        contribuicoes.append(("tipoGravidez", 0.39))
 
     mes = dados.get("mesInicioPrenatal")
     if mes is None:
-        contribuicoes.append(("mesInicioPrenatal", "Pré-natal ainda não iniciado", 0.19))
+        contribuicoes.append(("mesInicioPrenatal", 0.19))
     elif mes >= 4:
-        contribuicoes.append(("mesInicioPrenatal", f"Pré-natal iniciado no {mes}º mês", 0.05))
+        contribuicoes.append(("mesInicioPrenatal", 0.05))
     else:
-        contribuicoes.append(("mesInicioPrenatal", f"Pré-natal iniciado cedo ({mes}º mês)", -0.02))
+        contribuicoes.append(("mesInicioPrenatal", -0.02))
 
     faixa = dados.get("faixaEtaria")
     if faixa in ("10-14", "15-19"):
-        contribuicoes.append(("faixaEtaria", f"Gestante com {faixa.replace('-', ' a ')} anos", 0.04))
+        contribuicoes.append(("faixaEtaria", 0.04))
     elif faixa in ("40-44", "45-49", ">=50"):
-        contribuicoes.append(("faixaEtaria", "Gestante com 40 anos ou mais", 0.05))
+        contribuicoes.append(("faixaEtaria", 0.05))
 
     if (dados.get("perdasFetais") or 0) >= 1:
-        contribuicoes.append(("perdasFetais", "Perda fetal anterior", 0.03))
+        contribuicoes.append(("perdasFetais", 0.03))
 
-    score = min(0.99, max(0.01, 0.34 + sum(c[2] for c in contribuicoes)))
-    contribuicoes.sort(key=lambda c: abs(c[2]), reverse=True)
+    score = min(0.99, max(0.01, 0.34 + sum(v for _, v in contribuicoes)))
+    contribuicoes.sort(key=lambda c: abs(c[1]), reverse=True)
+    # Mesmo formato do back-end (FatorExplicacao): campo, rotulo, valor, impacto e direcao.
     fatores = [
-        {"atributo": a, "descricao": d, "efeito": "AUMENTA" if v > 0 else "REDUZ", "impacto": round(abs(v), 3)}
-        for a, d, v in contribuicoes[:3]
+        {"campo": c, "rotulo": _ROTULOS_API[c], "valor": dados.get(c),
+         "impacto": round(abs(v), 3), "direcao": "AUMENTA" if v > 0 else "REDUZ"}
+        for c, v in contribuicoes[:3]
     ]
     return round(score, 3), fatores
+
+
+# Rótulos que o back-end manda em cada fator (CampoModelo.java).
+_ROTULOS_API = {
+    "tipoGravidez": "Tipo de gravidez",
+    "mesInicioPrenatal": "Início do pré-natal",
+    "faixaEtaria": "Faixa etária",
+    "perdasFetais": "Perdas fetais",
+}
 
 
 def criar_predicao(dados, usuario=None):
     global _proximo_id
     score, fatores = _calcular(dados)
     usuario = usuario or _USUARIOS["operador"]
+    # Mesmo formato do PredicaoResponse do back-end, mais revisaoSolicitada.
     predicao = {
         "id": _proximo_id,
+        "registroAnaliseId": _proximo_id,
+        "usuarioId": usuario["id"],
         "score": score,
         "faixaRisco": _faixa(score),
         "fatores": fatores,
         "versaoModelo": VERSAO_DEMO,
         "criadoEm": datetime.now(timezone.utc).isoformat(),
-        "usuarioId": usuario["id"],
-        "usuarioNome": usuario["nome"],
         "revisaoSolicitada": False,
     }
     _proximo_id += 1
@@ -142,24 +151,23 @@ def _popular():
         predicao["revisaoSolicitada"] = gerador.random() < 0.15
 
 
-def _dia_local(instante_iso):
-    """Data no horário de Brasília: é assim que o usuário escolhe o período."""
-    return datetime.fromisoformat(instante_iso).astimezone(_FUSO).date().isoformat()
-
-
 def listar_predicoes(params):
     global _populado
     if not _populado:
         _popular()
         _populado = True
 
+    def instante(texto):
+        return datetime.fromisoformat(texto.replace("Z", "+00:00"))
+
+    # Mesmos filtros do back-end: inicio e fim são instantes (inclusivos), faixaRisco e usuarioId exatos.
     def manter(p):
-        dia = _dia_local(p["criadoEm"])
+        criado = instante(p["criadoEm"])
         return (
-            ("inicio" not in params or dia >= params["inicio"])
-            and ("fim" not in params or dia <= params["fim"])
+            ("inicio" not in params or criado >= instante(params["inicio"]))
+            and ("fim" not in params or criado <= instante(params["fim"]))
             and ("usuarioId" not in params or p["usuarioId"] == params["usuarioId"])
-            and ("faixa" not in params or p["faixaRisco"] == params["faixa"])
+            and ("faixaRisco" not in params or p["faixaRisco"] == params["faixaRisco"])
         )
 
     itens = sorted(filter(manter, _historico), key=lambda p: p["criadoEm"], reverse=True)
