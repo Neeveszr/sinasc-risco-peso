@@ -1,13 +1,8 @@
 
 # Contrato do serviço de predição — `POST /predict`
 
-Responsável: João Pedro Lima (revisão: Marcus Mikael).
 
-**Status: v0.3 (modelo `1.0.0` do Marcus).** Fonte da verdade no código: [`service/schemas.py`](service/schemas.py).
-
-O back-end (Spring Boot) segue este contrato. O front-end (Streamlit) fala só com o back-end, que converte os campos para camelCase. Mudou algo aqui, avise o grupo.
-
-**Uso exclusivamente acadêmico.** O `score` não é uma probabilidade calibrada e as faixas não têm validação clínica.
+**Status: v0.3 (modelo `1.0.0`).** Fonte da verdade no código: [`service/schemas.py`](service/schemas.py). O back-end (Spring Boot) segue este contrato. O front-end (Streamlit) fala só com o back-end, que converte os campos para camelCase.
 
 ## Endpoints
 
@@ -113,9 +108,11 @@ Lidas do `ml/artifacts/metadata.json` (modelo `1.0.0`). São **percentis 50 e 85
 
 | Faixa | Score |
 |---|---|
-| `BAIXO` | menor que 0,4495 |
-| `MEDIO` | de 0,4495 até menos de 0,5042 |
-| `ALTO` | 0,5042 ou mais |
+| `BAIXO` | menor que 0,4495018644184755 |
+| `MEDIO` | de 0,4495018644184755 até menos de 0,5042154221007533 |
+| `ALTO` | 0,5042154221007533 ou mais |
+
+Os limites acima são os valores exatos dos metadados. O serviço classifica a faixa com o score antes do arredondamento para seis casas decimais na resposta. O limiar binário de 0,43 é usado na avaliação do classificador, não para definir as faixas nem como campo da resposta.
 
 ## Erros
 
