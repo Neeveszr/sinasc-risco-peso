@@ -64,6 +64,26 @@ ROTULOS = {c["api"]: c["rotulo"] for c in CATEGORICOS + CONTAGENS + [MES_PRENATA
 ROTULOS.update({c["sinasc"]: c["rotulo"] for c in CATEGORICOS + CONTAGENS + [MES_PRENATAL]})
 
 
+def descrever_fator(fator):
+    """Texto de um fator da explicação, ex.: "Tipo de gravidez: Dupla (gêmeos)".
+
+    O back-end manda campo (camelCase), rotulo e valor; aqui o valor vira o texto do formulário.
+    """
+    campo = fator.get("campo")
+    rotulo = ROTULOS.get(campo) or fator.get("rotulo") or campo or "Fator"
+    valor = fator.get("valor")
+    opcoes = {c["api"]: c["opcoes"] for c in CATEGORICOS}
+    if campo == MES_PRENATAL["api"]:
+        texto = "não iniciado ou não informado" if valor is None else f"{valor}º mês"
+    elif valor is None:
+        texto = "não informado"
+    elif campo in opcoes:
+        texto = opcoes[campo].get(valor, str(valor))
+    else:
+        texto = str(valor)
+    return f"{rotulo}: {texto}"
+
+
 def validar(dados):
     """Valida as regras simples no front. Devolve a lista de mensagens de erro.
 

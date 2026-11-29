@@ -62,7 +62,8 @@ tabela = pd.DataFrame(itens)
 tabela = pd.DataFrame({
     "Nº": tabela["id"],
     "Data e hora": pd.to_datetime(tabela["criadoEm"], utc=True).dt.tz_convert("America/Sao_Paulo").dt.strftime("%d/%m/%Y %H:%M"),
-    "Usuário": tabela.get("usuarioNome", tabela.get("usuarioId")),
+    # A API devolve só o usuarioId; o nome vem da lista de usuários carregada para o filtro.
+    "Usuário": tabela["usuarioId"].map(lambda i: nomes.get(i, f"Usuário {i}")),
     "Faixa de risco": tabela["faixaRisco"].map(FAIXAS).fillna(tabela["faixaRisco"]),
     "Pontuação": tabela["score"].round(2),
     "Versão do modelo": tabela["versaoModelo"],

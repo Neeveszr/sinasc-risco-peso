@@ -3,18 +3,26 @@
 Todas as chamadas do front passam por aqui. Em modo demonstração (API_MOCK=1),
 as funções devolvem respostas fictícias de mock.py com o mesmo formato.
 
-Rotas usadas (as de predição são a proposta de contrato descrita no README):
-- POST /api/auth/login                 -> pronta (Rodolfo)
-- GET  /api/usuarios                   -> pronta (Rodolfo), filtro da Auditoria
-- POST /api/predicoes                  -> a implementar (Carlos)
-- POST /api/predicoes/{id}/revisao     -> a implementar (Carlos)
-- GET  /api/predicoes                  -> a implementar (Carlos), filtros e paginação
+Rotas usadas:
+- POST /api/auth/login                    -> login (Rodolfo)
+- GET  /api/usuarios                      -> filtro da Auditoria (Rodolfo)
+- POST /api/registros                     -> salva os 10 atributos (Carlos)
+- POST /api/registros/{id}/predicoes      -> chama o modelo e grava a predição (Carlos)
+- GET  /api/predicoes                     -> histórico com filtros e paginação, gestor/auditor (Carlos)
+- POST /api/predicoes/{id}/revisao        -> pedido de revisão humana (Carlos, a implementar)
 """
+
+from datetime import datetime, time, timezone
+from zoneinfo import ZoneInfo
 
 import requests
 
+import campos
 import config
 import mock
+
+# O usuário escolhe o período em dias do horário de Brasília; a API filtra por instante (UTC).
+FUSO = ZoneInfo("America/Sao_Paulo")
 
 
 class ApiErro(Exception):
@@ -49,7 +57,10 @@ def _requisicao(metodo, caminho, token=None, json=None, params=None):
     except ValueError:
         corpo = {}
     mensagem = corpo.get("detail") or corpo.get("title") or f"Erro {resposta.status_code} na API."
-    erros = [f"{e.get('campo')}: {e.get('mensagem')}" for e in corpo.get("erros", [])]
+    erros = [
+        f"{campos.ROTULOS.get(e.get('campo'), e.get('campo'))}: {e.get('mensagem')}"
+        for e in corpo.get("erros", [])
+    ]
     raise ApiErro(resposta.status_code, mensagem, erros)
 
 
@@ -60,17 +71,41 @@ def login(email, senha):
     return _requisicao("POST", "/api/auth/login", json={"email": email, "senha": senha})
 
 
+def _instante(dia, fim_do_dia=False):
+    """Data local (Brasília) -> instante ISO em UTC, no início ou no fim do dia."""
+    hora = time.max if fim_do_dia else time.min
+    return datetime.combine(dia, hora, FUSO).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _completar(predicao):
+    """Campos que a tela usa e a API pode não mandar."""
+    predicao.setdefault("revisaoSolicitada", False)
+    return predicao
+
+
 def criar_predicao(token, dados):
-    """Envia os 10 atributos e devolve a predição registrada."""
+    """Salva o registro com os 10 atributos, pede a predição e devolve a predição gravada.
+
+    São duas chamadas: o back-end valida e guarda o registro, depois chama o modelo.
+    Se o modelo falhar (503), o registro fica salvo sem predição e a tela mostra o erro.
+    """
     if config.MODO_DEMO:
         return mock.criar_predicao(dados, mock.usuario_do_token(token))
-    return _requisicao("POST", "/api/predicoes", token, json=dados)
+    registro = _requisicao("POST", "/api/registros", token, json=dados)
+    predicao = _requisicao("POST", f"/api/registros/{registro['id']}/predicoes", token)
+    return _completar(predicao)
 
 
 def solicitar_revisao(token, predicao_id, motivo):
     if config.MODO_DEMO:
         return mock.solicitar_revisao(predicao_id, motivo)
-    return _requisicao("POST", f"/api/predicoes/{predicao_id}/revisao", token, json={"motivo": motivo})
+    try:
+        return _requisicao("POST", f"/api/predicoes/{predicao_id}/revisao", token, json={"motivo": motivo})
+    except ApiErro as erro:
+        # Rota ainda não publicada no back-end: o Spring responde 404 "No static resource".
+        if erro.status == 404 and "static resource" in erro.mensagem:
+            raise ApiErro(404, "A solicitação de revisão humana ainda não está disponível no servidor.") from erro
+        raise
 
 
 def listar_usuarios(token):
@@ -82,17 +117,24 @@ def listar_usuarios(token):
 
 
 def listar_predicoes(token, inicio=None, fim=None, usuario_id=None, faixa=None, pagina=0, tamanho=50):
-    """Histórico paginado. Devolve uma página do Spring: {content: [...], totalElements, ...}."""
+    """Histórico paginado. Devolve uma página do Spring: {content: [...], totalElements, ...}.
+
+    inicio e fim são datas (dias inteiros no horário de Brasília).
+    """
     params = {
-        "inicio": inicio.isoformat() if inicio else None,
-        "fim": fim.isoformat() if fim else None,
+        "inicio": _instante(inicio) if inicio else None,
+        "fim": _instante(fim, fim_do_dia=True) if fim else None,
         "usuarioId": usuario_id,
-        "faixa": faixa,
+        "faixaRisco": faixa,
         "page": pagina,
         "size": tamanho,
         "sort": "criadoEm,desc",
     }
     params = {k: v for k, v in params.items() if v is not None}
     if config.MODO_DEMO:
-        return mock.listar_predicoes(params)
-    return _requisicao("GET", "/api/predicoes", token, params=params)
+        pagina_api = mock.listar_predicoes(params)
+    else:
+        pagina_api = _requisicao("GET", "/api/predicoes", token, params=params)
+    for predicao in pagina_api.get("content", []):
+        _completar(predicao)
+    return pagina_api
