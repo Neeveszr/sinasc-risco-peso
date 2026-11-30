@@ -98,7 +98,7 @@ O formulário do sistema não pede nenhum dado que identifique a gestante.
 **Controle de acesso na aplicação.** Há dois perfis, verificados no back-end (não só na tela):
 
 - **OPERADOR:** faz predições e pode pedir revisão humana das próprias predições.
-- **GESTOR_AUDITOR:** vê o histórico geral com filtros, a auditoria e os pedidos de revisão, e cadastra os usuários. Não existe cadastro público: o primeiro gestor vem das variáveis `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
+- **GESTOR_AUDITOR:** vê o histórico geral com filtros e a auditoria, responde os pedidos de revisão e cadastra os usuários. Não existe cadastro público: o primeiro gestor vem das variáveis `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
 
 A matriz completa de papéis × recursos está na seção 7 do documento de governança.
 
@@ -108,15 +108,14 @@ A matriz completa de papéis × recursos está na seção 7 do documento de gove
 - **Autenticação:** token JWT com expiração de 2 horas.
 - **Segredos:** `JWT_SECRET` e a senha do gestor ficam fora do repositório, nas variáveis de ambiente.
 - **Criptografia em trânsito:** HTTPS no sistema publicado.
-- **Auditoria:** registra quem fez cada operação e quando: login, tentativas de login com falha (sem guardar a senha), criação e alteração de usuários, registros, predições e pedidos de revisão.
+- **Auditoria:** registra quem fez cada operação e quando: login, tentativas de login com falha (sem guardar a senha), criação e alteração de usuários, registros, predições, pedidos de revisão e respostas do gestor.
 
-**Direitos do titular (LGPD, art. 20).** Todo resultado pode ter revisão humana pedida pelo botão **Solicitar revisão humana**. O pedido exige um motivo, fica registrado com data e aparece para o gestor na Auditoria.
+**Direitos do titular (LGPD, art. 20).** Todo resultado pode ter revisão humana pedida pelo botão **Solicitar revisão humana**. O pedido exige um motivo e aparece para o gestor na tela de Auditoria, onde ele registra o parecer. Ficam guardados quem pediu, quem respondeu, o motivo, o parecer e as datas.
 
 **Prazos (propostas).** Retenção do histórico de predições por 5 anos e resposta à revisão em até 5 dias úteis. Os dois prazos estão na tela de Privacidade e dependem de aprovação do controlador.
 
 **Pendências.**
 
-- O gestor ainda não registra a resposta da revisão dentro do sistema.
 - Criptografia em repouso, refresh token e limite de tentativas de login estão propostos, mas não implementados.
 - As descrições do catálogo ainda precisam ser conferidas com o dicionário oficial do SINASC.
 
@@ -190,6 +189,7 @@ Conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA, declaramos as ferramenta
 | ChatGPT (OpenAI) | Apoio na geração de código do pipeline de IA (preparação dos dados, treino e avaliação do modelo), com revisão do integrante | Marcus Mikael |
 | Claude (Anthropic) | Back-end: segurança e usuários (JWT, BCrypt, perfis, CRUD de usuários e auditoria de acessos); ajustes da revisão (segredos de exemplo, cadastro público fechado e auditoria de falhas de login); testes de integração (login, auditoria e senha no PUT) e instruções para Windows no README do back-end; cliente do serviço de IA (`ModeloClient`: conversão dos campos, tratamento dos erros 503 e 422, testes e `DadosPredicao.de(RegistroAnalise)`). Tudo foi revisado, executado e testado pelo integrante (`mvn test` e Swagger) | Rodolfo Dheymison |
 | Claude (Anthropic) | Geração e revisão do script de governança (`governanca/governanca_sinasc.py`) e dos textos do documento de governança, com revisão do integrante | Marcos André |
+| Claude Code (Anthropic) e ChatGPT (OpenAI) | Claude Code: apoio na escrita do código do back-end (entidades, CRUD de registros, predições e revisão humana). ChatGPT: explicação de conceitos e do código. Tudo foi revisado e testado pelo integrante | Carlos Arthur |
 
 O grupo é capaz de explicar e defender todo o conteúdo entregue.
 

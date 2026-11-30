@@ -214,3 +214,46 @@ def test_erro_de_validacao_mostra_o_rotulo_do_campo(monkeypatch):
     except api.ApiErro as erro:
         assert erro.status == 422
         assert erro.erros == ["Mês da gestação em que o pré-natal começou: deve ser de 1 a 9"]
+
+
+def test_gestor_responde_pedido_de_revisao():
+    at = entrar("gestor@ubs.sp.gov.br")
+    pendentes_antes = at.metric[2].value
+    assert int(pendentes_antes) > 0
+
+    botao(at, "Registrar resposta").click().run()
+    assert any("Escreva o parecer" in e.value for e in at.error)
+
+    parecer = next(t for t in at.text_area if t.label == "Parecer")
+    parecer.input("Mantido: dados conferidos com a equipe.")
+    botao(at, "Registrar resposta").click().run()
+    assert not at.exception
+    assert any("Resposta registrada" in s.value for s in at.success)
+    assert int(at.metric[2].value) == int(pendentes_antes) - 1
+    assert "Mantido: dados conferidos com a equipe." in textos(at)
+
+
+def test_metrica_risco_alto_conta_o_periodo_inteiro():
+    import mock
+
+    at = entrar("gestor@ubs.sp.gov.br")
+    pagina = mock.listar_predicoes({"faixaRisco": "ALTO", "size": 1})
+    assert at.metric[1].label == "Risco alto no período"
+    assert int(at.metric[1].value) <= pagina["totalElements"]
+    assert int(at.metric[1].value) > 0
+
+
+def test_mock_de_revisao_segue_as_regras_do_back_end():
+    import api
+    import mock
+
+    predicao = mock.criar_predicao({"tipoGravidez": 1})
+    mock.solicitar_revisao(predicao["id"], "motivo")
+    revisao = next(r for r in mock.listar_revisoes({"status": "PENDENTE"})["content"] if r["predicaoId"] == predicao["id"])
+    for parecer, status in (("  ", 422), ("ok", None), ("de novo", 409)):
+        try:
+            mock.concluir_revisao(revisao["id"], parecer, {"id": 1})
+            assert status is None
+        except api.ApiErro as erro:
+            assert erro.status == status
+    assert predicao["revisaoSolicitada"] is False

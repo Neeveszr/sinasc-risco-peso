@@ -453,7 +453,7 @@ A explicabilidade com SHAP, a implementação do serviço FastAPI e a consolida�
 
 ### 17.1. Orientações de integração após revisão
 
-- Utilizar o campo `score` em substituição a `probabilidade`. O contrato público entre Backend e Frontend já adota `score` (PR #16) e o front não o apresenta como percentual de chance; o serviço FastAPI deve devolver o campo nesse formato.
+- Utilizar o campo `score` em substituição a `probabilidade`. O contrato público entre Backend e Frontend já adota `score` (PR #16) e o front não o apresenta como percentual de chance; o serviço FastAPI devolve o campo nesse formato (contrato v0.3).
 - Consultar os limites de apresentação diretamente em `metadata.json` e utilizar as categorias BAIXO, MEDIO e ALTO.
 - Preservar o limiar binário de 0,43, independentemente das faixas.
 - Enviar `null` para faixa etária desconhecida. O código histórico `Ign` continua sendo tratado internamente pelo pipeline, mas não integra os valores aceitos no contrato de entrada atualizado.

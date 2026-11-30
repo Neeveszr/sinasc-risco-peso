@@ -3,7 +3,7 @@ import streamlit as st
 st.title("Privacidade")
 st.caption(
     "Texto da Governança de Dados (docs/governanca.md, seção 10). Os prazos marcados como proposta "
-    "ainda dependem da aprovação do grupo."
+    "ainda dependem de aprovação."
 )
 
 st.subheader("Quais dados o sistema coleta")
@@ -42,5 +42,6 @@ st.markdown(
 st.subheader("Revisão de decisão automatizada")
 st.write(
     "Conforme o art. 20 da LGPD, é possível pedir a revisão humana de qualquer resultado pelo botão "
-    "**Solicitar revisão humana**, na tela de resultado. O gestor responde em até **5 dias úteis** (proposta)."
+    "**Solicitar revisão humana**, na tela de resultado, informando o motivo. O pedido e a resposta do gestor "
+    "ficam registrados, e o gestor responde em até **5 dias úteis** (proposta)."
 )

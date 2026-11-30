@@ -137,9 +137,26 @@ Regras: ninguém desativa nem altera o perfil da própria conta; e-mail é únic
 
 No `PUT /api/usuarios/{id}`, para **não** trocar a senha, omita o campo `senha` (ou envie `null`). String vazia (`""`) ou só espaços retorna 422.
 
+## Endpoints (registros, predições e revisões)
+
+| Método e rota | Quem acessa | Resposta |
+|---|---|---|
+| `GET /api/registros` | qualquer perfil (operador vê só os seus) | 200 (paginado) |
+| `GET /api/registros/{id}` | qualquer perfil (operador só os seus) | 200 / 404 |
+| `POST /api/registros` | operador | 201 / 422 |
+| `PUT /api/registros/{id}` | operador, dono do registro | 200 / 404 / 409 (já tem predição) / 422 |
+| `DELETE /api/registros/{id}` | operador, dono do registro | 204 / 404 / 409 (já tem predição) |
+| `POST /api/registros/{id}/predicoes` | operador, dono do registro | 201 / 404 / 422 / 503 (modelo fora do ar) |
+| `GET /api/predicoes?usuarioId=&faixaRisco=&inicio=&fim=` | gestor/auditor | 200 (paginado) / 400 (início depois do fim) |
+| `POST /api/predicoes/{id}/revisao` | operador, dono da predição | 201 / 400 (sem motivo) / 403 / 404 / 409 (já há pedido pendente) |
+| `GET /api/revisoes?status=` | gestor/auditor | 200 (paginado) |
+| `PUT /api/revisoes/{id}/conclusao` | gestor/auditor | 200 / 404 / 409 (já respondido) / 422 (sem parecer) |
+
+`inicio` e `fim` são instantes ISO em UTC (ex.: `2026-11-01T03:00:00Z`). Registro de outro operador responde 404, para não revelar que ele existe. `status` aceita `PENDENTE` ou `CONCLUIDA`. Na resposta das predições, `revisaoSolicitada` indica se há pedido de revisão pendente; depois que o gestor responde, o operador pode pedir uma nova revisão.
+
 ## Registro de acessos
 
-Ficam registrados: login bem-sucedido (`LOGIN`), **falhas de login** (`LOGIN_FALHA`) e as ações de gestão de usuários. Nas falhas, o motivo real fica só na auditoria (`auth/email-desconhecido`, `auth/senha-incorreta` ou `auth/conta-inativa`); quem tenta logar recebe sempre a mesma resposta, 401. Se o e-mail não existe, o registro guarda o e-mail informado em `identificador`. A senha digitada nunca é gravada.
+Ficam registrados: login bem-sucedido (`LOGIN`), **falhas de login** (`LOGIN_FALHA`), as ações de gestão de usuários e as operações de análise (`REGISTRO_CRIAR`, `REGISTRO_ATUALIZAR`, `REGISTRO_EXCLUIR`, `PREDICAO_CRIAR`, `REVISAO_SOLICITAR` e `REVISAO_CONCLUIR`). Nas falhas, o motivo real fica só na auditoria (`auth/email-desconhecido`, `auth/senha-incorreta` ou `auth/conta-inativa`); quem tenta logar recebe sempre a mesma resposta, 401. Se o e-mail não existe, o registro guarda o e-mail informado em `identificador`. A senha digitada nunca é gravada.
 
 Para ver as tentativas que falharam: `GET /api/auditoria/acessos?acao=LOGIN_FALHA`.
 
