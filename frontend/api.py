@@ -9,7 +9,7 @@ Rotas usadas:
 - POST /api/registros                     -> salva os 10 atributos (Carlos)
 - POST /api/registros/{id}/predicoes      -> chama o modelo e grava a predição (Carlos)
 - GET  /api/predicoes                     -> histórico com filtros e paginação, gestor/auditor (Carlos)
-- POST /api/predicoes/{id}/revisao        -> pedido de revisão humana (Carlos, a implementar)
+- POST /api/predicoes/{id}/revisao        -> pedido de revisão humana (Carlos)
 """
 
 from datetime import datetime, time, timezone
@@ -99,13 +99,7 @@ def criar_predicao(token, dados):
 def solicitar_revisao(token, predicao_id, motivo):
     if config.MODO_DEMO:
         return mock.solicitar_revisao(predicao_id, motivo)
-    try:
-        return _requisicao("POST", f"/api/predicoes/{predicao_id}/revisao", token, json={"motivo": motivo})
-    except ApiErro as erro:
-        # Rota ainda não publicada no back-end: o Spring responde 404 "No static resource".
-        if erro.status == 404 and "static resource" in erro.mensagem:
-            raise ApiErro(404, "A solicitação de revisão humana ainda não está disponível no servidor.") from erro
-        raise
+    return _requisicao("POST", f"/api/predicoes/{predicao_id}/revisao", token, json={"motivo": motivo})
 
 
 def listar_usuarios(token):
