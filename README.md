@@ -5,6 +5,9 @@ Sistema de apoio à decisão para UBS: alerta o risco de **baixo peso ao nascer*
 > Trabalho Final Integrado — Inteligência Artificial · Governança de Dados · Desenvolvimento Back-end (UNIFSA, Engenharia de Software).
 > **Contexto 4, Variante A.**
 
+**Sistema publicado:** https://sinasc-front.onrender.com · API (Swagger): https://sinasc-api.onrender.com/swagger-ui.html
+(plano gratuito: o primeiro acesso depois de 15 minutos sem uso leva cerca de 1 minuto).
+
 ## 1. Problema e usuário
 
 - **Pergunta do modelo:** o bebê nascerá com baixo peso (menos de 2.500 g)?
@@ -61,112 +64,39 @@ As faixas servem para ordenar a prioridade de acompanhamento e não equivalem ao
 
 ## 5. Limitações
 
-- **Desempenho limitado:** ROC-AUC de 0,64 e muitos falsos positivos. O sistema apoia a priorização, mas **não serve para diagnóstico nem triagem clínica**.
-- **Score não calibrado:** a pontuação ordena as gestantes, mas não é a chance de o bebê nascer com baixo peso. O front mostra só a pontuação e a faixa.
-- **Atributos limitados:** só entram os dez dados disponíveis no pré-natal. Fatores importantes, como peso e altura da mãe, tabagismo e hipertensão, não estão na base. O total de consultas e a duração da gestação só são conhecidos no parto e foram removidos para evitar vazamento.
-- **Vieses:** raça/cor da mãe foi excluída por minimização de dados sensíveis, mas isso não garante que o modelo esteja livre de vieses. O desempenho por subgrupo não foi avaliado.
-- **Base restrita:** município de São Paulo, ano de 2024 (cerca de dois anos antes da data do trabalho). O modelo não tem validação externa nem clínica e pode não funcionar em outra população ou período.
-- **Faixas experimentais:** os limites vêm de percentis do treino e a proporção de gestantes em cada faixa pode mudar com dados novos.
-- **Dados ausentes:** pouca informação de treino com tipo de gravidez ignorado. A sensibilidade a campos ausentes foi testada em um único registro fictício.
-- **Qualidade do registro:** os dados são retrospectivos e têm inconsistências (seção 5 de [`docs/governanca.md`](docs/governanca.md)).
+- **Desempenho limitado:** ROC-AUC de 0,64 e muitos falsos positivos. Apoia a priorização, mas **não serve para diagnóstico nem triagem clínica**.
+- **Score não calibrado:** ordena as gestantes, mas não é a chance de baixo peso. O front mostra só a pontuação e a faixa.
+- **Atributos limitados:** só os dez dados disponíveis no pré-natal. Peso e altura da mãe, tabagismo e hipertensão não estão na base, e dados do parto foram removidos para evitar vazamento.
+- **Vieses:** raça/cor foi excluída, o que não garante ausência de vieses. O desempenho por subgrupo não foi avaliado.
+- **Base restrita:** município de São Paulo, 2024 (cerca de dois anos antes do trabalho), sem validação externa nem clínica.
+- **Faixas e dados ausentes:** os limites das faixas vêm de percentis do treino e podem mudar com dados novos. A sensibilidade a campos ausentes foi testada em um único registro fictício.
+- **Qualidade do registro:** dados retrospectivos com inconsistências (seção 5 de [`docs/governanca.md`](docs/governanca.md)).
 
 ## 6. Conformidade com a LGPD
 
-Resumo do [documento de governança](docs/governanca.md). As tabelas de apoio são geradas por [`governanca/governanca_sinasc.py`](governanca/governanca_sinasc.py) e ficam em [`governanca/saida/`](governanca/saida/).
+Resumo do [documento de governança](docs/governanca.md), que traz o catálogo, as regras de qualidade, os papéis (*Data Owner*, *Steward* e *Custodian*) e a matriz de papéis × recursos. As tabelas de apoio são geradas pelo script em [`governanca/`](governanca/).
 
-**Classificação dos dados.** A base não traz nome, CPF nem endereço, mas tem dados pessoais. Raça/cor e todos os atributos de saúde (antecedentes obstétricos, pré-natal, parto e dados do recém-nascido) são **dados pessoais sensíveis** (LGPD, art. 5º, II). Idade, escolaridade, estado civil e ocupação são dados pessoais. Cada coluna tem classificação LGPD, nível de confidencialidade e decisão de uso no catálogo (`01_catalogo_dados.csv`).
-
-**Finalidade e necessidade.** O sistema só usa os dados para apoiar a priorização do pré-natal. O modelo usa apenas os 10 atributos disponíveis nessa fase, e cada um tem justificativa no catálogo. Ficaram de fora:
-
-- **Quase-identificadores sem necessidade:** data de nascimento, município, UF de naturalidade, ocupação e faixa etária do pai.
-- **Raça/cor da mãe:** dado sensível, sem necessidade demonstrada e com risco de discriminação.
-- **Dados do parto e posteriores ao pré-natal:** semanas de gestação, Apgar, tipo de parto, consultas e outros, que também causariam vazamento no modelo.
-
-O formulário do sistema não pede nenhum dado que identifique a gestante.
-
-**Proteção dos dados.**
-
-- Os dados brutos, intermediários e de treino **não são versionados** (`data/` está no `.gitignore`); no repositório só entram contagens e tabelas agregadas.
-- A tabela agregada publicável (`09_tabela_publicavel_k5.csv`) omite células com menos de 5 registros (**k ≥ 5**).
-- Na base de treino, 13,2% dos registros estão em combinações com menos de 5 pessoas. Esse risco é aceito porque a base não é publicada, e é tratado com controle de acesso.
-- Pseudonimização não se aplica, porque a base não tem identificador direto.
-
-**Qualidade dos dados.** Regras de completude, acurácia, consistência e tempestividade, com contagens antes e depois (`02_qualidade_antes_depois.csv`). Nada é excluído por suspeita: só saem 5 duplicatas exatas e 1 registro sem peso (120.786 → 120.780). Valores fora de faixa e inconsistências entre contagens obstétricas são sinalizados para revisão.
-
-**Papéis.** No trabalho, o grupo simula os papéis de um uso real: a Secretaria Municipal da Saúde como controladora e *Data Owner*, a vigilância em saúde como *Data Steward*, a TI ou o provedor de nuvem como *Data Custodian*, a equipe de desenvolvimento e a hospedagem como operadoras, e um encarregado indicado pelo controlador.
-
-**Controle de acesso na aplicação.** Há dois perfis, verificados no back-end (não só na tela):
-
-- **OPERADOR:** faz predições e pode pedir revisão humana das próprias predições.
-- **GESTOR_AUDITOR:** vê o histórico geral com filtros e a auditoria, responde os pedidos de revisão e cadastra os usuários. Não existe cadastro público: o primeiro gestor vem das variáveis `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
-
-A matriz completa de papéis × recursos está na seção 7 do documento de governança.
-
-**Segurança.**
-
-- **Senhas:** guardadas só como hash BCrypt.
-- **Autenticação:** token JWT com expiração de 2 horas.
-- **Segredos:** `JWT_SECRET` e a senha do gestor ficam fora do repositório, nas variáveis de ambiente.
-- **Criptografia em trânsito:** HTTPS no sistema publicado.
-- **Auditoria:** registra quem fez cada operação e quando: login, tentativas de login com falha (sem guardar a senha), criação e alteração de usuários, registros, predições, pedidos de revisão e respostas do gestor.
-
-**Direitos do titular (LGPD, art. 20).** Todo resultado pode ter revisão humana pedida pelo botão **Solicitar revisão humana**. O pedido exige um motivo e aparece para o gestor na tela de Auditoria, onde ele registra o parecer. Ficam guardados quem pediu, quem respondeu, o motivo, o parecer e as datas.
-
-**Prazos (propostas).** Retenção do histórico de predições por 5 anos e resposta à revisão em até 5 dias úteis. Os dois prazos estão na tela de Privacidade e dependem de aprovação do controlador.
-
-**Pendências.**
-
-- Criptografia em repouso, refresh token e limite de tentativas de login estão propostos, mas não implementados.
-- As descrições do catálogo ainda precisam ser conferidas com o dicionário oficial do SINASC.
+- **Classificação:** a base não traz nome, CPF nem endereço, mas raça/cor e todos os atributos de saúde são **dados pessoais sensíveis** (art. 5º, II). Cada coluna tem classificação e decisão de uso no catálogo.
+- **Finalidade e necessidade:** o modelo usa só os 10 atributos do pré-natal. Ficaram de fora quase-identificadores sem necessidade (data de nascimento, município, ocupação), raça/cor (risco de discriminação) e dados do parto (vazamento). O formulário não pede nada que identifique a gestante.
+- **Proteção:** dados brutos e de treino **não são versionados**. A tabela agregada publicável omite células com menos de 5 registros (**k ≥ 5**).
+- **Acesso:** dois perfis verificados no back-end. O **operador** faz predições e pede revisão das próprias; o **gestor/auditor** vê o histórico e a auditoria, responde as revisões e cadastra usuários. Não há cadastro público.
+- **Segurança:** senhas com BCrypt, JWT com expiração de 2 horas, segredos em variáveis de ambiente, HTTPS no sistema publicado e auditoria de login, falhas de login, usuários, registros, predições e revisões.
+- **Revisão humana (art. 20):** o operador pede pelo botão **Solicitar revisão humana**, com motivo; o gestor responde na Auditoria com um parecer. Ficam registrados quem pediu, quem respondeu e as datas.
+- **Prazos (propostas):** histórico guardado por 5 anos e resposta à revisão em até 5 dias úteis, a aprovar pelo controlador.
+- **Pendências:** criptografia em repouso, refresh token e limite de tentativas de login estão propostos, não implementados.
 
 ## 7. Como executar
 
-### Com Docker (recomendado)
+O sistema já está publicado (links no início). Para rodar localmente com Docker:
 
-Pré-requisito: Docker com o Compose.
+1. Copie `.env.example` para `.env` e preencha o `JWT_SECRET` (32 caracteres ou mais) e o gestor inicial (`ADMIN_EMAIL` e `ADMIN_PASSWORD`).
+2. Rode `docker compose up --build`.
+3. Acesse o front em http://localhost:8501 e o Swagger em http://localhost:8080/swagger-ui.html. Entre com o gestor do `.env`, que cadastra os operadores.
 
-1. Copie o arquivo de exemplo e preencha os valores, principalmente o `JWT_SECRET` (32 caracteres ou mais) e o gestor inicial (`ADMIN_EMAIL` e `ADMIN_PASSWORD`):
+O compose sobe o PostgreSQL, o serviço do modelo, a API e o front. O Flyway cria as tabelas na primeira execução.
 
-   ```
-   cp .env.example .env
-   ```
-
-2. Suba tudo:
-
-   ```
-   docker compose up --build
-   ```
-
-3. Acesse:
-   - **Front-end:** http://localhost:8501
-   - **API (Swagger):** http://localhost:8080/swagger-ui.html
-
-O PostgreSQL sobe junto, e o Flyway cria as tabelas na primeira execução. Para entrar, use o gestor definido no `.env`. Os operadores são cadastrados por ele.
-
-> O compose sobe quatro serviços: o banco, o serviço do modelo (`ml/service`, porta 8000, com documentação em http://localhost:8000/docs), a API e o front. A API só sobe depois que o banco e o modelo responderem. Para ver as telas sem a API, use `API_MOCK=1` no `.env`.
-
-### Publicação (Render)
-
-O sistema publicado roda no plano gratuito do [Render](https://render.com), configurado pelo [`render.yaml`](render.yaml): banco PostgreSQL, serviço do modelo, API e front, cada um com seu endereço público.
-
-- **Front-end:** https://sinasc-front.onrender.com
-- **API (Swagger):** https://sinasc-api.onrender.com/swagger-ui.html
-
-> No plano gratuito cada serviço dorme após 15 minutos sem uso. O primeiro acesso depois disso leva cerca de 1 minuto (a primeira predição pode demorar um pouco mais, porque o modelo também acorda). O banco gratuito expira 30 dias após a criação.
-
-Para publicar de novo: no Render, **New > Blueprint**, escolha este repositório e preencha as variáveis pedidas:
-
-- `MODEL_SERVICE_URL`: endereço público do serviço do modelo (ex.: `https://sinasc-modelo.onrender.com`);
-- `API_URL`: endereço público da API (ex.: `https://sinasc-api.onrender.com`);
-- `ADMIN_EMAIL` e `ADMIN_PASSWORD`: gestor/auditor criado na primeira subida.
-
-O `JWT_SECRET` é gerado pelo próprio Render. Os operadores são cadastrados pelo gestor em `POST /api/usuarios` (Swagger).
-
-### Cada parte separada
-
-- **Back-end:** [`backend/README.md`](backend/README.md) (Java 21, Maven e PostgreSQL pelo `backend/docker-compose.dev.yml`).
-- **Front-end:** [`frontend/README.md`](frontend/README.md) (Python 3.13 e Streamlit).
-- **Modelo:** [`ml/README.md`](ml/README.md) (o treino precisa do `DNRE2024.csv` em `data/raw/`, veja [`data/README.md`](data/README.md)).
+- **Publicação:** o [`render.yaml`](render.yaml) cria tudo no Render (**New > Blueprint**), pedindo `MODEL_SERVICE_URL`, `API_URL`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
+- **Cada parte separada:** [`backend/`](backend/README.md) (Java 21), [`frontend/`](frontend/README.md) (Python 3.13), [`ml/`](ml/README.md) (Python 3.11, treino com o `DNRE2024.csv`) e [`governanca/`](governanca/README.md).
 
 ## 8. Equipe
 
