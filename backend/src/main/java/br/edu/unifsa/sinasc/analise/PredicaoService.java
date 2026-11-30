@@ -1,4 +1,3 @@
-
 package br.edu.unifsa.sinasc.analise;
 
 import java.time.Instant;
@@ -17,6 +16,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.edu.unifsa.sinasc.analise.PredicaoDtos.PredicaoResponse;
 import br.edu.unifsa.sinasc.analise.PredicaoDtos.RevisaoResponse;
+import br.edu.unifsa.sinasc.exception.ConflitoException;
+import br.edu.unifsa.sinasc.exception.RecursoNaoEncontradoException;
 import br.edu.unifsa.sinasc.modelo.DadosPredicao;
 import br.edu.unifsa.sinasc.modelo.ModeloClient;
 import br.edu.unifsa.sinasc.modelo.ResultadoModelo;
@@ -79,9 +80,7 @@ public class PredicaoService {
             AuthUser logado) {
 
         Predicao predicao = predicaoRepository.findById(predicaoId)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Predição não encontrada."));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Predição não encontrada."));
 
         // Somente o proprietário da predição pode solicitar revisão.
         if (!predicao.getUsuario().getId().equals(logado.id())) {
@@ -90,18 +89,10 @@ public class PredicaoService {
                     "Você não tem permissão para solicitar revisão desta predição.");
         }
 
-        if (motivo == null || motivo.isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "O motivo da revisão é obrigatório.");
-        }
-
         if (revisaoRepository.existsByPredicaoIdAndStatus(
                 predicaoId, StatusRevisao.PENDENTE)) {
 
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Já existe uma revisão pendente para esta predição.");
+            throw new ConflitoException("Já existe uma revisão pendente para esta predição.");
         }
 
         RevisaoHumana revisao = new RevisaoHumana();

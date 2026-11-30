@@ -4,6 +4,9 @@ import java.time.Instant;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public final class PredicaoDtos {
 
     private PredicaoDtos() {
@@ -38,7 +41,11 @@ public final class PredicaoDtos {
         }
     }
 
-    public record RevisaoRequest(String motivo) {
+    public record RevisaoRequest(
+            @NotBlank(message = "o motivo da revisão é obrigatório")
+            @Size(max = 500, message = "o motivo deve ter no máximo 500 caracteres")
+            String motivo
+    ) {
     }
 
     public record RevisaoResponse(
