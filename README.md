@@ -82,7 +82,7 @@ Resumo do [documento de governança](docs/governanca.md), que traz o catálogo, 
 - **Acesso:** dois perfis verificados no back-end. O **operador** faz predições e pede revisão das próprias; o **gestor/auditor** vê o histórico e a auditoria, responde as revisões e cadastra usuários. Não há cadastro público.
 - **Segurança:** senhas com BCrypt, JWT com expiração de 2 horas, segredos em variáveis de ambiente, HTTPS no sistema publicado e auditoria de login, falhas de login, usuários, registros, predições e revisões.
 - **Revisão humana (art. 20):** o operador pede pelo botão **Solicitar revisão humana**, com motivo; o gestor responde na Auditoria com um parecer. Ficam registrados quem pediu, quem respondeu e as datas.
-- **Prazos (propostas):** histórico guardado por 5 anos e resposta à revisão em até 5 dias úteis, a aprovar pelo controlador.
+- **Prazos:** histórico guardado por 5 anos e resposta à revisão em até 5 dias úteis, definidos pelo grupo no papel de controlador e justificados na seção 9 da governança.
 - **Pendências:** criptografia em repouso, refresh token e limite de tentativas de login estão propostos, não implementados.
 
 ## 7. Como executar

@@ -2,8 +2,7 @@ import streamlit as st
 
 st.title("Privacidade")
 st.caption(
-    "Texto da Governança de Dados (docs/governanca.md, seção 10). Os prazos marcados como proposta "
-    "ainda dependem de aprovação."
+    "Texto da Governança de Dados (docs/governanca.md, seção 10)."
 )
 
 st.subheader("Quais dados o sistema coleta")
@@ -25,7 +24,7 @@ st.write(
 
 st.subheader("Por quanto tempo são guardados")
 st.write(
-    "O histórico das predições é guardado por **5 anos** a partir da data de cada predição (proposta). Depois "
+    "O histórico das predições é guardado por **5 anos** a partir da data de cada predição. Depois "
     "desse prazo, os registros identificáveis são excluídos. Dados agregados e sem identificação podem ser "
     "mantidos para estatística."
 )
@@ -43,5 +42,5 @@ st.subheader("Revisão de decisão automatizada")
 st.write(
     "Conforme o art. 20 da LGPD, é possível pedir a revisão humana de qualquer resultado pelo botão "
     "**Solicitar revisão humana**, na tela de resultado, informando o motivo. O pedido e a resposta do gestor "
-    "ficam registrados, e o gestor responde em até **5 dias úteis** (proposta)."
+    "ficam registrados, e o gestor responde em até **5 dias úteis**."
 )

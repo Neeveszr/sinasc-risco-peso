@@ -191,21 +191,30 @@ sinalização de qualidade (seção 5).
 
 ## 9. Direitos do titular e retenção (intermediário)
 
-Prazos propostos pelo grupo. Valem só depois de aprovados pelo controlador. Não são
-exigências legais fixas.
+Prazos aprovados pelo grupo, que no trabalho faz o papel do controlador (seção 6). A LGPD
+não fixa esses prazos; eles foram definidos pela finalidade do sistema. Num uso real, a
+Secretaria Municipal da Saúde, como controladora, confirmaria os valores.
 
 - Revisão humana (LGPD, art. 20): o operador abre o pedido pelo botão "Solicitar revisão
   humana", com um motivo obrigatório. O gestor/auditor vê a fila na tela de Auditoria e
   registra o parecer. Ficam guardados o motivo, quem pediu, a data do pedido, quem respondeu,
-  o parecer e a data da resposta. Prazo proposto para a resposta: 5 dias úteis.
-- Retenção do histórico de predições: proposta de 5 anos a partir da data de cada predição.
-  Depois desse prazo, os registros identificáveis são excluídos de forma definitiva. Dados
+  o parecer e a data da resposta. **Prazo para a resposta: 5 dias úteis.**
+  - Por quê: a LGPD não fixa prazo para a revisão do art. 20; para a declaração completa de
+    acesso aos dados, o prazo é de até 15 dias (art. 19, II). Cinco dias úteis ficam dentro
+    disso e acompanham o ritmo do pré-natal, com consultas mensais: a resposta chega antes
+    da próxima consulta.
+- Retenção do histórico de predições: **5 anos** a partir da data de cada predição. Depois
+  desse prazo, os registros identificáveis são excluídos de forma definitiva. Dados
   agregados e sem identificação podem ser mantidos para estatística.
+  - Por quê: a LGPD pede que os dados sejam guardados só enquanto necessários à finalidade
+    (art. 15 e 16). Cinco anos é o prazo de prescrição das ações contra o poder público
+    (Decreto nº 20.910/1932), período em que o histórico pode ser necessário para auditar ou
+    defender uma decisão. Esses registros são apoio à decisão, não prontuário: o prontuário
+    da gestante continua no sistema da UBS, com as regras de guarda próprias.
 
 ## 10. Texto para a tela de Privacidade
 
-Texto para o front, em linguagem simples. Os prazos marcados como proposta dependem da
-aprovação do controlador (seção 9).
+Texto para o front, em linguagem simples. Os prazos estão justificados na seção 9.
 
 > Coletamos apenas os dados do pré-natal e do histórico obstétrico da gestante, usados para
 > estimar o risco de baixo peso ao nascer: idade, escolaridade, estado civil, tipo de gravidez,
@@ -215,14 +224,14 @@ aprovação do controlador (seção 9).
 > A finalidade é apoiar a equipe da UBS a priorizar o acompanhamento pré-natal. O resultado é
 > apoio à decisão e não substitui a avaliação clínica.
 >
-> O histórico das predições é guardado por 5 anos (proposta), e depois os registros
+> O histórico das predições é guardado por 5 anos, e depois os registros
 > identificáveis são excluídos.
 >
 > Acessam os dados o operador, que vê apenas as próprias predições, e o gestor/auditor, que vê
 > o histórico geral e a auditoria, sem poder alterar os registros.
 >
 > Você pode pedir revisão humana de qualquer resultado pelo botão "Solicitar revisão humana".
-> O gestor responde em até 5 dias úteis (proposta).
+> O gestor responde em até 5 dias úteis.
 
 ## 11. Limitações e pendências
 
