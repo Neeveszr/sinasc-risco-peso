@@ -134,9 +134,9 @@ gerencia os operadores.
 | Recurso | OPERADOR | GESTOR_AUDITOR |
 |---|---|---|
 | Realizar predição | Sim | Não |
-| Consultar histórico próprio de predições | Sim | Não |
+| Pedir revisão humana das próprias predições | Sim | Não |
 | Consultar histórico geral de predições | Não | Sim |
-| Acessar auditoria e pedidos de revisão humana | Não | Sim |
+| Acessar auditoria e responder pedidos de revisão humana | Não | Sim |
 | Ver documentação do modelo (versão ao usuário) | Sim | Sim (completa) |
 | Criar, ativar, desativar e alterar perfis de usuários | Não | Sim |
 
@@ -145,16 +145,19 @@ cria contas. O primeiro gestor é criado a partir de `ADMIN_EMAIL` e `ADMIN_PASS
 devem ser definidos no ambiente, nunca com os valores de exemplo.
 
 Controles de segurança:
-- Criptografia em trânsito (HTTPS/TLS) e em repouso no banco de dados (proposto).
+- Criptografia em trânsito: HTTPS/TLS no sistema publicado. Criptografia em repouso no banco
+  de dados: proposta.
 - Senhas com BCrypt (implementado no back-end).
 - Tokens JWT com expiração. Refresh token é **proposto**, ainda não implementado.
 - Registro de acessos e operações: tabela de auditoria com usuário, operação e data/hora.
-  Proposta: registrar também tentativas de login falhas (usuário informado, data/hora e
-  origem, nunca a senha) e acessos a predições e histórico.
+  Registra login, tentativas de login com falha (e-mail informado e data/hora, nunca a senha),
+  criação e alteração de usuários e registros, predições, pedidos de revisão e respostas do
+  gestor. Proposta: registrar também as consultas ao histórico.
+- Limite de tentativas de login (bloqueio após várias falhas): proposto, ainda não implementado.
 - Segredos fora do repositório: `JWT_SECRET` e a senha inicial do gestor devem ser gerados
   para cada ambiente. Os valores de exemplo do `.env.example` não podem ser usados em produção.
 - Prevenção de vazamento (DLP): dados brutos e de treino nunca são versionados (`.gitignore`
-  bloqueia `data/`). Exportações CSV/PDF só trazem registros que o usuário pode ver.
+  bloqueia `data/`). O sistema não exporta dados, e a API só devolve o que o perfil pode ver.
 - Permissões verificadas no back-end, nunca só na interface.
 
 ## 8. Contrato de entrada da API (requisito 7.2)
@@ -188,20 +191,21 @@ sinalização de qualidade (seção 5).
 
 ## 9. Direitos do titular e retenção (intermediário)
 
-Propostas para decisão do grupo até sábado, 28/11. Valem só depois de aprovadas pelo
-controlador. Não são exigências legais fixas.
+Prazos propostos pelo grupo. Valem só depois de aprovados pelo controlador. Não são
+exigências legais fixas.
 
-- Prazo para revisão humana (LGPD, art. 20): proposta de 5 dias úteis para o gestor/auditor
-  responder ao pedido aberto pelo botão "Solicitar revisão humana". A data do pedido, a data
-  da resposta e o resultado ficam registrados.
+- Revisão humana (LGPD, art. 20): o operador abre o pedido pelo botão "Solicitar revisão
+  humana", com um motivo obrigatório. O gestor/auditor vê a fila na tela de Auditoria e
+  registra o parecer. Ficam guardados o motivo, quem pediu, a data do pedido, quem respondeu,
+  o parecer e a data da resposta. Prazo proposto para a resposta: 5 dias úteis.
 - Retenção do histórico de predições: proposta de 5 anos a partir da data de cada predição.
   Depois desse prazo, os registros identificáveis são excluídos de forma definitiva. Dados
   agregados e sem identificação podem ser mantidos para estatística.
 
 ## 10. Texto para a tela de Privacidade
 
-Texto para o front, em linguagem simples. Os prazos marcados como propostos dependem da
-aprovação do grupo até 28/11 (seção 9).
+Texto para o front, em linguagem simples. Os prazos marcados como proposta dependem da
+aprovação do controlador (seção 9).
 
 > Coletamos apenas os dados do pré-natal e do histórico obstétrico da gestante, usados para
 > estimar o risco de baixo peso ao nascer: idade, escolaridade, estado civil, tipo de gravidez,

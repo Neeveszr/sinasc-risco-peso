@@ -15,6 +15,7 @@ _USUARIOS = {
 }
 
 _historico = []
+_revisoes = []
 _proximo_id = 1
 _populado = False
 
@@ -134,9 +135,55 @@ def solicitar_revisao(predicao_id, motivo):
         if predicao["id"] == predicao_id:
             if predicao["revisaoSolicitada"]:
                 raise _erro(409, "Já existe uma revisão pendente para esta predição.")
-            predicao["revisaoSolicitada"] = True
+            _abrir_revisao(predicao, motivo.strip())
             return {"predicaoId": predicao_id, "status": "PENDENTE", "motivo": motivo.strip()}
     raise _erro(404, f"Predição {predicao_id} não encontrada")
+
+
+def _abrir_revisao(predicao, motivo, solicitado_em=None):
+    # Mesmo formato do RevisaoDetalhe do back-end.
+    predicao["revisaoSolicitada"] = True
+    _revisoes.append({
+        "id": len(_revisoes) + 1,
+        "predicaoId": predicao["id"],
+        "solicitanteId": predicao["usuarioId"],
+        "motivo": motivo,
+        "status": "PENDENTE",
+        "solicitadoEm": solicitado_em or datetime.now(timezone.utc).isoformat(),
+        "revisorId": None,
+        "parecer": None,
+        "concluidaEm": None,
+        "score": predicao["score"],
+        "faixaRisco": predicao["faixaRisco"],
+    })
+
+
+def listar_revisoes(params):
+    _garantir_historico()
+    itens = [r for r in _revisoes if "status" not in params or r["status"] == params["status"]]
+    if params.get("status") == "CONCLUIDA":
+        itens.sort(key=lambda r: r["concluidaEm"], reverse=True)
+    else:
+        itens.sort(key=lambda r: r["solicitadoEm"])
+    pagina, tamanho = params.get("page", 0), params.get("size", 50)
+    return {"content": itens[pagina * tamanho:(pagina + 1) * tamanho], "totalElements": len(itens)}
+
+
+def concluir_revisao(revisao_id, parecer, usuario):
+    # Mesmas regras do back-end: parecer obrigatório e só responde uma vez.
+    if not (parecer or "").strip():
+        raise _erro(422, "O parecer é obrigatório.")
+    for revisao in _revisoes:
+        if revisao["id"] == revisao_id:
+            if revisao["status"] == "CONCLUIDA":
+                raise _erro(409, "Este pedido de revisão já foi respondido.")
+            revisao.update(status="CONCLUIDA", revisorId=usuario["id"], parecer=parecer.strip(),
+                           concluidaEm=datetime.now(timezone.utc).isoformat())
+            for predicao in _historico:
+                if predicao["id"] == revisao["predicaoId"]:
+                    predicao["revisaoSolicitada"] = False
+            return revisao
+    raise _erro(404, "Pedido de revisão não encontrado.")
 
 
 def _popular():
@@ -153,14 +200,19 @@ def _popular():
         usuario = gerador.choice(list(_USUARIOS.values()))
         predicao = criar_predicao(dados, usuario)
         predicao["criadoEm"] = (agora - timedelta(days=gerador.randint(0, 30), minutes=gerador.randint(0, 1440))).isoformat()
-        predicao["revisaoSolicitada"] = gerador.random() < 0.15
+        if gerador.random() < 0.15:
+            _abrir_revisao(predicao, "Resultado diferente da avaliação da equipe.", predicao["criadoEm"])
 
 
-def listar_predicoes(params):
+def _garantir_historico():
     global _populado
     if not _populado:
         _popular()
         _populado = True
+
+
+def listar_predicoes(params):
+    _garantir_historico()
 
     def instante(texto):
         return datetime.fromisoformat(texto.replace("Z", "+00:00"))

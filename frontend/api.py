@@ -10,6 +10,8 @@ Rotas usadas:
 - POST /api/registros/{id}/predicoes      -> chama o modelo e grava a predição (Carlos)
 - GET  /api/predicoes                     -> histórico com filtros e paginação, gestor/auditor (Carlos)
 - POST /api/predicoes/{id}/revisao        -> pedido de revisão humana (Carlos)
+- GET  /api/revisoes                      -> fila de pedidos de revisão, gestor/auditor
+- PUT  /api/revisoes/{id}/conclusao       -> resposta do gestor ao pedido (parecer)
 """
 
 from datetime import datetime, time, timezone
@@ -100,6 +102,25 @@ def solicitar_revisao(token, predicao_id, motivo):
     if config.MODO_DEMO:
         return mock.solicitar_revisao(predicao_id, motivo)
     return _requisicao("POST", f"/api/predicoes/{predicao_id}/revisao", token, json={"motivo": motivo})
+
+
+def listar_revisoes(token, status=None, pagina=0, tamanho=50):
+    """Pedidos de revisão humana (só gestor/auditor). status: PENDENTE, CONCLUIDA ou None (todos)."""
+    params = {"page": pagina, "size": tamanho}
+    if status:
+        params["status"] = status
+    if status == "CONCLUIDA":
+        params["sort"] = "concluidaEm,desc"
+    if config.MODO_DEMO:
+        return mock.listar_revisoes(params)
+    return _requisicao("GET", "/api/revisoes", token, params=params)
+
+
+def concluir_revisao(token, revisao_id, parecer):
+    """Registra o parecer do gestor/auditor e encerra o pedido."""
+    if config.MODO_DEMO:
+        return mock.concluir_revisao(revisao_id, parecer, mock.usuario_do_token(token))
+    return _requisicao("PUT", f"/api/revisoes/{revisao_id}/conclusao", token, json={"parecer": parecer})
 
 
 def listar_usuarios(token):

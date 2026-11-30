@@ -11,7 +11,7 @@ O front conversa **só com a API Spring Boot**: nunca chama o serviço do modelo
 | Login | `paginas/login.py` | público | E-mail e senha (`POST /api/auth/login`) |
 | Nova predição | `paginas/predicao.py` | operador | Formulário dos 10 atributos, com validação |
 | Resultado | `paginas/resultado.py` | operador | Faixa de risco em linguagem do usuário, o que a faixa significou nos dados de treino, pontuação do modelo (não é chance), principais fatores, aviso de apoio à decisão e botão **Solicitar revisão humana** |
-| Auditoria | `paginas/auditoria.py` | gestor/auditor | Histórico com filtros por período, usuário e faixa de risco, e pedidos de revisão |
+| Auditoria | `paginas/auditoria.py` | gestor/auditor | Duas abas: histórico com filtros por período, usuário e faixa de risco; e fila de pedidos de revisão, onde o gestor registra o parecer |
 | Sobre o modelo | `paginas/transparencia.py` | todos | Model card para o usuário: dados, como ler a pontuação e as faixas, desempenho e limitações do modelo 1.0.0 |
 | Privacidade | `paginas/privacidade.py` | todos | Dados coletados, finalidade, retenção e quem acessa (texto da seção 10 de `docs/governanca.md`) |
 
@@ -73,7 +73,9 @@ Todas as chamadas ficam em `api.py`. Os campos vão em camelCase; o back-end con
 - `GET /api/usuarios`: lista de usuários (só gestor/auditor), usada no filtro e para mostrar o nome na Auditoria.
 - `POST /api/registros` e depois `POST /api/registros/{id}/predicoes`: a predição é feita em duas chamadas. A primeira salva os 10 atributos (validação do `RegistroRequest`, erro 422 com a lista de campos); a segunda chama o modelo e grava a predição (erro 503 se o modelo estiver fora do ar).
 - `GET /api/predicoes` (só gestor/auditor): histórico paginado. Filtros `inicio` e `fim` (instantes em UTC; o front converte os dias escolhidos no horário de Brasília), `usuarioId`, `faixaRisco` (`BAIXO`, `MEDIO`, `ALTO`), `page`, `size` e `sort=criadoEm,desc`.
-- `POST /api/predicoes/{id}/revisao` (só operador, na própria predição): pedido de revisão humana, com corpo `{"motivo": "texto"}`. O motivo é obrigatório (400 se vier vazio) e só pode haver um pedido pendente por predição (409). A predição volta com `revisaoSolicitada: true` no histórico.
+- `POST /api/predicoes/{id}/revisao` (só operador, na própria predição): pedido de revisão humana, com corpo `{"motivo": "texto"}`. O motivo é obrigatório (400 se vier vazio) e só pode haver um pedido pendente por predição (409). A predição volta com `revisaoSolicitada: true` no histórico enquanto o pedido estiver pendente.
+- `GET /api/revisoes?status=PENDENTE` (só gestor/auditor): fila de pedidos de revisão, com motivo, faixa e pontuação da predição. `status=CONCLUIDA` traz os já respondidos.
+- `PUT /api/revisoes/{id}/conclusao` (só gestor/auditor): resposta ao pedido, com corpo `{"parecer": "texto"}`. O parecer é obrigatório (422) e o pedido só pode ser respondido uma vez (409).
 
 Corpo do registro:
 
@@ -128,7 +130,7 @@ Resposta da predição (`201`):
 
 `score` vai de 0 a 1 e **não é probabilidade** (o modelo não é calibrado): o front mostra a faixa e a pontuação, nunca um percentual de chance. `faixaRisco` vem pronta do serviço do modelo, com os limites do `ml/artifacts/metadata.json`. Cada fator vira um texto como "Tipo de gravidez: Dupla (gêmeos)" (`campos.descrever_fator`), com a seta de `direcao`. O `impacto` só serve para ordenar os fatores e não é exibido.
 
-A resposta ainda não traz `revisaoSolicitada`; o front considera `false` quando o campo não vem.
+`revisaoSolicitada` indica se há pedido de revisão pendente para a predição.
 
 ## Uso de IA generativa
 
