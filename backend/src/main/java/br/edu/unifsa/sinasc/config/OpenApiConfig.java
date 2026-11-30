@@ -13,7 +13,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(info = @Info(
         title = "API SINASC - Risco de baixo peso ao nascer",
-        version = "0.1.0",
+        version = "1.0.0",
         description = "Sistema de apoio à decisão para UBS. Back-end em Spring Boot."))
 @SecurityScheme(
         name = "bearerAuth",

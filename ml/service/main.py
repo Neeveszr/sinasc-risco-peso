@@ -12,7 +12,7 @@ from schemas import EntradaPredicao, RespostaPredicao
 
 USA_MOCK = os.getenv("MODELO_MOCK", "0") == "1"
 
-app = FastAPI(title="Serviço de predição SINASC", version="0.1.0")
+app = FastAPI(title="Serviço de predição SINASC", version="1.0.0")
 
 preditor = None
 if not USA_MOCK:

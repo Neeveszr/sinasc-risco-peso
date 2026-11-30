@@ -46,7 +46,7 @@ public class RevisaoHumana {
     private String parecer;
 
     @Column(name = "motivo", nullable = false, columnDefinition = "text")
-private String motivo;
+    private String motivo;
 
     @Column(name = "concluida_em")
     private Instant concluidaEm;
@@ -70,14 +70,8 @@ private String motivo;
     public String getParecer() { return parecer; }
     public void setParecer(String parecer) { this.parecer = parecer; }
 
-    public String getMotivo() {
-    return motivo;
-}
-
-
-public void setMotivo(String motivo) {
-    this.motivo = motivo;
-}
+    public String getMotivo() { return motivo; }
+    public void setMotivo(String motivo) { this.motivo = motivo; }
 
     public Instant getConcluidaEm() { return concluidaEm; }
     public void setConcluidaEm(Instant concluidaEm) { this.concluidaEm = concluidaEm; }

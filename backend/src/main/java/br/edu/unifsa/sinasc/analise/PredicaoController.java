@@ -1,4 +1,3 @@
-
 package br.edu.unifsa.sinasc.analise;
 
 import java.time.Instant;
@@ -28,6 +27,7 @@ import br.edu.unifsa.sinasc.security.Permissoes;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api")
@@ -70,7 +70,7 @@ public class PredicaoController {
     @ResponseStatus(HttpStatus.CREATED)
     public RevisaoResponse solicitarRevisao(
             @PathVariable Long id,
-            @RequestBody RevisaoRequest request,
+            @Valid @RequestBody RevisaoRequest request,
             @AuthenticationPrincipal AuthUser logado) {
 
         RevisaoResponse resposta =

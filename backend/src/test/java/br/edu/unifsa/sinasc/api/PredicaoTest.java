@@ -229,6 +229,7 @@ class PredicaoTest extends ApiTestBase {
                 .content("""
                 {"motivo":"   "}
                 """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.erros[0].campo").value("motivo"));
     }
 }

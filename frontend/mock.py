@@ -130,7 +130,7 @@ def criar_predicao(dados, usuario=None):
 def solicitar_revisao(predicao_id, motivo):
     # Mesmas regras do back-end: motivo obrigatório e uma revisão pendente por predição.
     if not (motivo or "").strip():
-        raise _erro(400, "O motivo da revisão é obrigatório.")
+        raise _erro(422, "O motivo da revisão é obrigatório.")
     for predicao in _historico:
         if predicao["id"] == predicao_id:
             if predicao["revisaoSolicitada"]:

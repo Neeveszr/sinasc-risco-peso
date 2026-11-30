@@ -38,30 +38,29 @@ TIPO_GRAVIDEZ = {
 MAX_CONTAGEM = 15
 
 CATEGORICOS = [
-    {"api": "faixaEtaria", "sinasc": "FxEtPartur", "rotulo": "Faixa etária da gestante (anos)",
+    {"api": "faixaEtaria", "rotulo": "Faixa etária da gestante (anos)",
      "opcoes": {f: "50 ou mais" if f == ">=50" else f.replace("-", " a ") for f in FAIXAS_ETARIAS}},
-    {"api": "estadoCivil", "sinasc": "ESTCIVMAE", "rotulo": "Situação conjugal", "opcoes": ESTADO_CIVIL},
-    {"api": "escolaridade", "sinasc": "ESCMAE2010", "rotulo": "Escolaridade da gestante", "opcoes": ESCOLARIDADE},
+    {"api": "estadoCivil", "rotulo": "Situação conjugal", "opcoes": ESTADO_CIVIL},
+    {"api": "escolaridade", "rotulo": "Escolaridade da gestante", "opcoes": ESCOLARIDADE},
     # Obrigatório no front: o modelo trata "não informado" como sinal de risco alto (ml/modelagem.md),
     # então deixar o campo em branco por descuido mudaria o resultado.
-    {"api": "tipoGravidez", "sinasc": "GRAVIDEZ", "rotulo": "Tipo de gravidez", "opcoes": TIPO_GRAVIDEZ,
+    {"api": "tipoGravidez", "rotulo": "Tipo de gravidez", "opcoes": TIPO_GRAVIDEZ,
      "obrigatorio": True},
 ]
 
 CONTAGENS = [
-    {"api": "gestacoesAnteriores", "sinasc": "QTDGESTANT", "rotulo": "Gestações anteriores"},
-    {"api": "partosNormais", "sinasc": "QTDPARTNOR", "rotulo": "Partos normais anteriores"},
-    {"api": "partosCesareos", "sinasc": "QTDPARTCES", "rotulo": "Cesáreas anteriores"},
-    {"api": "filhosVivos", "sinasc": "QTDFILVIVO", "rotulo": "Filhos vivos"},
-    {"api": "perdasFetais", "sinasc": "QTDFILMORT", "rotulo": "Perdas fetais ou abortos anteriores"},
+    {"api": "gestacoesAnteriores", "rotulo": "Gestações anteriores"},
+    {"api": "partosNormais", "rotulo": "Partos normais anteriores"},
+    {"api": "partosCesareos", "rotulo": "Cesáreas anteriores"},
+    {"api": "filhosVivos", "rotulo": "Filhos vivos"},
+    {"api": "perdasFetais", "rotulo": "Perdas fetais ou abortos anteriores"},
 ]
 
-MES_PRENATAL = {"api": "mesInicioPrenatal", "sinasc": "MESPRENAT",
-                "rotulo": "Mês da gestação em que o pré-natal começou"}
+MES_PRENATAL = {"api": "mesInicioPrenatal", "rotulo": "Mês da gestação em que o pré-natal começou"}
 
 # Rótulos de todos os campos, para mensagens de erro e explicações.
 ROTULOS = {c["api"]: c["rotulo"] for c in CATEGORICOS + CONTAGENS + [MES_PRENATAL]}
-ROTULOS.update({c["sinasc"]: c["rotulo"] for c in CATEGORICOS + CONTAGENS + [MES_PRENATAL]})
+ROTULOS.update({"motivo": "Motivo", "parecer": "Parecer"})
 
 
 def descrever_fator(fator):

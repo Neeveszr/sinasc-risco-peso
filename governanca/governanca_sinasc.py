@@ -67,8 +67,6 @@ FEATURES = {
     "filhos_mortos": "QTDFILMORT",
 }
 
-IDADE_VALIDAS = ["10–14", "15–19", "20–24", "25–29", "30–34", "35–39",
-                 "40–44", "45–49", ">=50", "Ign"]   # formato da base (travessão e "Ign")
 IDADE_API = ["10-14", "15-19", "20-24", "25-29", "30-34", "35-39",
              "40-44", "45-49", ">=50"]              # formato da API (hífen, sem "Ign")
 # Códigos do SINASC. 9 (ou 99 no mês) = ignorado, que é valor válido.

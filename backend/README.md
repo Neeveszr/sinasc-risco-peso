@@ -148,7 +148,7 @@ No `PUT /api/usuarios/{id}`, para **não** trocar a senha, omita o campo `senha`
 | `DELETE /api/registros/{id}` | operador, dono do registro | 204 / 404 / 409 (já tem predição) |
 | `POST /api/registros/{id}/predicoes` | operador, dono do registro | 201 / 404 / 422 / 503 (modelo fora do ar) |
 | `GET /api/predicoes?usuarioId=&faixaRisco=&inicio=&fim=` | gestor/auditor | 200 (paginado) / 400 (início depois do fim) |
-| `POST /api/predicoes/{id}/revisao` | operador, dono da predição | 201 / 400 (sem motivo) / 403 / 404 / 409 (já há pedido pendente) |
+| `POST /api/predicoes/{id}/revisao` | operador, dono da predição | 201 / 403 / 404 / 409 (já há pedido pendente) / 422 (sem motivo) |
 | `GET /api/revisoes?status=` | gestor/auditor | 200 (paginado) |
 | `PUT /api/revisoes/{id}/conclusao` | gestor/auditor | 200 / 404 / 409 (já respondido) / 422 (sem parecer) |
 
