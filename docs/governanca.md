@@ -105,11 +105,11 @@ Completude após o tratamento: todas as variáveis do modelo têm até 0,85% de 
 (`03_completude_variaveis.csv`). O mês de início do pré-natal é a que mais tem ausentes.
 
 Tempestividade: a base é de 2024, cerca de dois anos antes da data de referência do trabalho
-(novembro de 2026). Isso deve ser declarado no README e na apresentação.
+(novembro de 2026). Isso está declarado nas limitações do README.
 
 ## 6. Papéis e responsabilidades (requisito 6.5)
 
-Sugestão para o sistema em uso real. O grupo deve adaptar e justificar:
+Papéis propostos para o sistema em uso real:
 
 - Data Owner (dono do dado e da decisão): Secretaria Municipal da Saúde de São Paulo, pela
   coordenação de atenção básica. Aprova a finalidade e os critérios de risco.
@@ -124,7 +124,7 @@ Sugestão para o sistema em uso real. O grupo deve adaptar e justificar:
 - Encarregado (art. 5º, VIII): pessoa designada pelo controlador como canal com os titulares
   e com a ANPD.
 
-No trabalho acadêmico, o grupo simula esses papéis. A declaração deve deixar isso claro.
+No trabalho acadêmico, o grupo simula esses papéis.
 
 ## 7. Matriz de papéis × recursos e controles (requisito 6.6)
 
@@ -239,5 +239,5 @@ aprovação do controlador (seção 9).
 
 ## 12. Declaração de uso de IA generativa
 
-Preencher no README do grupo: ferramenta usada, tarefa e revisão humana, conforme a
-Resolução nº 005/2026 (CONSUP) da UNIFSA.
+Declarada na seção 9 do [README](../README.md), conforme a Resolução nº 005/2026 (CONSUP) da
+UNIFSA: ferramenta usada, tarefa e revisão humana de cada integrante.
