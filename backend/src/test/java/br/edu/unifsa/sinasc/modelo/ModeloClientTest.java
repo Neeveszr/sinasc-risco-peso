@@ -195,19 +195,6 @@ class ModeloClientTest {
         assertThrows(ModeloIndisponivelException.class, () -> cliente.prever(DADOS));
     }
 
-    /** Enquanto o contrato (e o serviço) não trocam para "score", o nome antigo continua funcionando. */
-    @Test
-    void aindaAceitaONomeAntigoProbabilidadeComoScore() {
-        responderCom("""
-                {"probabilidade": 0.31, "faixa_risco": "ALTO", "fatores": [], "versao_modelo": "1.0"}
-                """);
-
-        ResultadoModelo resultado = cliente.prever(DADOS);
-
-        assertEquals(0.31, resultado.score(), 0.0001);
-        assertEquals(FaixaRisco.ALTO, resultado.faixaRisco());
-    }
-
     @Test
     void faixaDeRiscoDesconhecidaViraModeloIndisponivel() {
         responderCom("""

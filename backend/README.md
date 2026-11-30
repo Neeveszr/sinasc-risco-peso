@@ -13,10 +13,6 @@ Responsáveis: Rodolfo Dheymison (segurança e usuários), Carlos Arthur (domín
 - Validação de entrada (inclusive as regras de qualidade da governança) e erros padronizados.
 - Documentação Swagger/OpenAPI.
 
-## Integração com o modelo
-
-O back-end chama o serviço Python em `MODEL_SERVICE_URL` (`POST /predict`). Contrato em `../ml/README.md`.
-
 ## Como executar
 
 ### Pré-requisitos
@@ -34,12 +30,13 @@ Copie `.env.example` para `.env` (não vai para o Git) e preencha. O `.env.examp
 | Variável | Obrigatória | Descrição |
 |---|---|---|
 | `JWT_SECRET` | **sim** | Segredo do JWT. Gere com `openssl rand -hex 32` (macOS/Linux) ou o comando PowerShell abaixo (Windows). A API não sobe se estiver vazio, com menos de 32 caracteres ou com valor de exemplo |
-| `DB_URL` | não | Padrão `jdbc:postgresql://localhost:5432/sinasc` |
+| `DB_URL` | não | Padrão `jdbc:postgresql://localhost:5432/sinasc`. Sem ele, a URL é montada com `DB_HOST`, `DB_PORT` e `DB_NAME` (formato usado no Render) |
 | `DB_USER` / `DB_PASSWORD` | não | Padrão `sinasc` / `sinasc` |
 | `JWT_EXPIRATION_MINUTES` | não | Padrão `120` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | não | Cria o primeiro gestor/auditor (senha de 8 a 72 caracteres, de verdade: valores de exemplo são ignorados). **Sem isso ninguém cria contas** |
-| `CORS_ORIGINS` | não | Origens do front, separadas por vírgula |
+| `CORS_ORIGINS` | não | Origens liberadas para chamadas do navegador, separadas por vírgula. O front Streamlit chama a API pelo servidor e não depende disso |
 | `MODEL_SERVICE_URL` | não | Padrão `http://localhost:8000` |
+| `MODEL_SERVICE_TIMEOUT` | não | Espera pelo serviço do modelo, em segundos. Padrão `10` |
 
 #### Gerar o `JWT_SECRET`
 
@@ -162,16 +159,16 @@ Para ver as tentativas que falharam: `GET /api/auditoria/acessos?acao=LOGIN_FALH
 
 ## Erros padronizados
 
-Formato RFC 7807 (`application/problem+json`): `title`, `status`, `detail`. Falhas de validação voltam com **422** e uma lista `erros` (`campo`, `mensagem`). Códigos usados: 400, 401, 403, 404, 409, 422, 500.
+Formato RFC 7807 (`application/problem+json`): `title`, `status`, `detail`. Falhas de validação voltam com **422** e uma lista `erros` (`campo`, `mensagem`). Códigos usados: 400, 401, 403, 404, 409, 422, 500 e 503 (serviço do modelo indisponível).
 
-## Para quem integra (Carlos)
+## Organização do código
 
-- **Usuário logado:** `@AuthenticationPrincipal AuthUser logado` no método do controller (`logado.id()`, `logado.perfil()`).
-- **Perfis nas rotas:** `@PreAuthorize(Permissoes.OPERADOR)` ou `@PreAuthorize(Permissoes.GESTOR_AUDITOR)`. A matriz de acesso fica em `security/Permissoes.java`.
-- **Auditoria:** `auditoriaService.registrar(logado.id(), "PREDICAO_CRIAR", "predicao/" + id)`. Sem dados pessoais no texto.
-- **Erros:** use `RecursoNaoEncontradoException` (404) e `ConflitoException` (409). Para erros novos (ex.: modelo fora do ar, 503), adicione um método em `exception/GlobalExceptionHandler.java`.
-- **Banco:** suas migrations começam em `V3__...sql` (a `V1` cria `usuario` e `log_acesso`; a `V2` ajusta a auditoria de falhas de login). Use `usuario_id BIGINT REFERENCES usuario(id)` nas suas tabelas.
-- **Pacotes:** cada um trabalha nos seus (`registro/`, `predicao/` para o Carlos), para evitar conflitos no Git.
+- **Pacotes:** `usuario` (login, usuários e perfis), `security` (JWT e permissões), `auditoria` (registro de acessos), `analise` (registros, predições e revisões), `modelo` (cliente do serviço de IA), `exception` (erros padronizados) e `config`.
+- **Usuário logado:** `@AuthenticationPrincipal AuthUser logado` no controller (`logado.id()`, `logado.perfil()`).
+- **Perfis nas rotas:** `@PreAuthorize(Permissoes.OPERADOR)` ou `@PreAuthorize(Permissoes.GESTOR_AUDITOR)`, definidos num ponto único (`security/Permissoes.java`).
+- **Auditoria:** `auditoriaService.registrar(logado.id(), "PREDICAO_CRIAR", "predicao/" + id)`, sem dados pessoais no texto.
+- **Erros:** `RecursoNaoEncontradoException` (404) e `ConflitoException` (409), tratadas em `exception/GlobalExceptionHandler.java`.
+- **Banco:** migrations do Flyway em `src/main/resources/db/migration`: `V1` (usuário e auditoria), `V2` (falhas de login), `V3` (registros, predições e revisões) e `V4` (motivo da revisão).
 
 ## Decisões e pendências
 
@@ -182,7 +179,7 @@ Formato RFC 7807 (`application/problem+json`): `title`, `status`, `detail`. Falh
 
 ## Uso de IA generativa
 
-Registrar a ferramenta e a tarefa na seção 9 do [README](../README.md) da raiz.
+Declarado na seção 9 do [README](../README.md) da raiz.
 
 ## Serviço de IA (`ModeloClient`)
 
@@ -195,7 +192,7 @@ ResultadoModelo resultado = modeloClient.prever(dados);   // dados: DadosPredica
 - **Configuração:** `MODEL_SERVICE_URL` (padrão `http://localhost:8000`) e `MODEL_SERVICE_TIMEOUT` (segundos, padrão 10).
 - **Entrada (`DadosPredicao`):** campos em camelCase, como o front envia. O cliente converte para os nomes do SINASC e envia os 10 atributos, com `null` onde não há valor. O `DadosPredicao` não valida: a validação da entrada é feita uma única vez, no `RegistroRequest` (pacote `analise`). Para montar os dados a partir de um registro salvo, use `DadosPredicao.de(registro)`.
 - **Saída (`ResultadoModelo`):** `score` (de 0 a 1; não é uma probabilidade calibrada, não apresente como chance), `faixaRisco` (`BAIXO`, `MEDIO`, `ALTO`), `fatores` (os 3 principais) e `versaoModelo`. Cada fator traz `campo` (camelCase), `rotulo` (português), `valor`, `impacto` e `direcao` (`AUMENTA` ou `REDUZ`).
-- **Não mostre o `impacto` como percentual:** a unidade ainda é provisória. Use só para ordenar os fatores e, junto com a `direcao`, indicar o efeito.
+- **Não mostre o `impacto` como percentual:** ele está em pontos de score. Use só para ordenar os fatores e, junto com a `direcao`, indicar o efeito.
 
 ### Erros do serviço de IA
 

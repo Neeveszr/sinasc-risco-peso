@@ -4,7 +4,7 @@ Os **dados brutos não são versionados** (exigência do trabalho). Esta pasta g
 
 ## Fonte
 
-SINASC — Dados abertos da Prefeitura de São Paulo (Secretaria Municipal da Saúde). Existe um arquivo por ano (2015–2025), em CSV, XLSX ou DBF.
+SINASC — Dados abertos da Prefeitura de São Paulo (Secretaria Municipal da Saúde), em <https://prefeitura.sp.gov.br/web/saude/w/epidemiologia_e_informacao/nascidos_vivos/306422>. Existe um arquivo por ano (2015–2025), em CSV, XLSX ou DBF.
 
 ## Como obter
 
@@ -12,7 +12,7 @@ SINASC — Dados abertos da Prefeitura de São Paulo (Secretaria Municipal da Sa
 2. Salvar o CSV em `data/raw/` (pasta ignorada pelo Git).
 3. Ao abrir o CSV no Excel, importar como UTF-8 para não quebrar os acentos.
 
-Os scripts que leem e tratam os dados ficam em [`ml/src/`](../ml/src/).
+Quem lê os dados: os notebooks e as funções de [`ml/src/`](../ml/src/) (treino) e o script de [`governanca/`](../governanca/) (qualidade e catálogo).
 
 ## Ano utilizado
 

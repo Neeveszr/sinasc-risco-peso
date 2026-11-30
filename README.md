@@ -96,7 +96,7 @@ O sistema já está publicado (links no início). Para rodar localmente com Dock
 O compose sobe o PostgreSQL, o serviço do modelo, a API e o front. O Flyway cria as tabelas na primeira execução.
 
 - **Publicação:** o [`render.yaml`](render.yaml) cria tudo no Render (**New > Blueprint**), pedindo `MODEL_SERVICE_URL`, `API_URL`, `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
-- **Cada parte separada:** [`backend/`](backend/README.md) (Java 21), [`frontend/`](frontend/README.md) (Python 3.13), [`ml/`](ml/README.md) (Python 3.11, treino com o `DNRE2024.csv`) e [`governanca/`](governanca/README.md).
+- **Cada parte separada:** [`backend/`](backend/README.md) (Java 21), [`frontend/`](frontend/README.md) (Python 3.12+), [`ml/`](ml/README.md) (Python 3.11, treino com o `DNRE2024.csv`) e [`governanca/`](governanca/README.md).
 
 ## 8. Equipe
 

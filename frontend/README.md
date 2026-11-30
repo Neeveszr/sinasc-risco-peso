@@ -19,7 +19,7 @@ Outros arquivos: `app.py` (entrada e menu por perfil), `api.py` (cliente da API)
 
 ## Como executar
 
-Pré-requisito: Python 3.12 ou mais recente. Na pasta `frontend/`, no PowerShell:
+Pré-requisito: Python 3.12 ou mais recente (o container usa 3.13). Na pasta `frontend/`, no PowerShell:
 
 ```powershell
 python -m venv .venv
@@ -134,4 +134,4 @@ Resposta da predição (`201`):
 
 ## Uso de IA generativa
 
-O código do front foi gerado com apoio de IA. Registrar a ferramenta e a tarefa na seção 9 do [README](../README.md).
+O código do front foi gerado com apoio de IA, declarado na seção 9 do [README](../README.md).

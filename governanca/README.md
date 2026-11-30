@@ -14,6 +14,8 @@ Na raiz do projeto:
 python governanca/governanca_sinasc.py
 ```
 
+Para ler a base de outro lugar, defina `SINASC_RAW` com o caminho do CSV.
+
 ## Saídas
 
 - `governanca/saida/` (versionada): só contagens e tabelas agregadas.

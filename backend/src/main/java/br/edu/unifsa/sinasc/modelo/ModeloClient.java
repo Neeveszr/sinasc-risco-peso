@@ -21,7 +21,6 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
-import com.fasterxml.jackson.annotation.JsonAlias;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -189,8 +188,7 @@ public class ModeloClient {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     record RespostaServico(
-            // o serviço passou a devolver "score"; "probabilidade" ainda é aceito até o contrato ser atualizado
-            @JsonAlias("probabilidade") Double score,
+            Double score,
             @JsonProperty("faixa_risco") String faixaRisco,
             List<FatorServico> fatores,
             @JsonProperty("versao_modelo") String versaoModelo) {
