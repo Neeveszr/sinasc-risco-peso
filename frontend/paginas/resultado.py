@@ -70,11 +70,13 @@ else:
     st.write("Se o resultado parecer incorreto ou precisar de análise, peça a revisão de um profissional.")
     with st.form("revisao"):
         motivo = st.text_area(
-            "Motivo (opcional)", max_chars=500,
+            "Motivo", max_chars=500,
             help="Descreva o motivo sem incluir nome ou dados que identifiquem a gestante.",
         )
         solicitar = st.form_submit_button("Solicitar revisão humana")
-    if solicitar:
+    if solicitar and not motivo.strip():
+        st.error("Informe o motivo da revisão.")
+    elif solicitar:
         try:
             api.solicitar_revisao(sessao.token(), resultado["id"], motivo.strip())
             resultado["revisaoSolicitada"] = True

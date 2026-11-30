@@ -57,6 +57,11 @@ def test_predicao_gemelar_gera_risco_alto_e_permite_revisao():
     assert any("apoio à decisão" in w.value for w in at.warning)
 
     botao(at, "Solicitar revisão humana").click().run()
+    assert any("Informe o motivo" in e.value for e in at.error)
+    assert not at.success
+
+    at.text_area[0].input("Resultado diferente da avaliação clínica")
+    botao(at, "Solicitar revisão humana").click().run()
     assert any("Revisão humana solicitada" in s.value for s in at.success)
 
 
