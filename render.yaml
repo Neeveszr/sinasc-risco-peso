@@ -1,0 +1,82 @@
+# Deploy no Render (Blueprint). No painel: New > Blueprint > escolher este repositório.
+# Tudo no plano gratuito: o serviço dorme após 15 min sem uso e leva cerca de 1 min para acordar.
+# No plano gratuito um serviço não recebe chamadas pela rede interna, então a API chama o modelo
+# e o front chama a API pelos endereços públicos (https://<nome>.onrender.com).
+# O banco gratuito expira 30 dias após a criação.
+
+databases:
+  - name: sinasc-db
+    plan: free
+    region: virginia
+    databaseName: sinasc
+    user: sinasc
+
+services:
+  # Serviço do modelo (ml/service): FastAPI com o modelo .joblib.
+  - type: web
+    name: sinasc-modelo
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./ml
+    dockerfilePath: ./ml/service/Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: MODELO_MOCK
+        value: "0"
+
+  # API (Spring Boot). O Flyway cria as tabelas na primeira subida.
+  - type: web
+    name: sinasc-api
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: DB_HOST
+        fromDatabase: { name: sinasc-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: sinasc-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: sinasc-db, property: database }
+      - key: DB_USER
+        fromDatabase: { name: sinasc-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: sinasc-db, property: password }
+      - key: JWT_SECRET
+        generateValue: true
+      # Endereço público do serviço do modelo, ex.: https://sinasc-modelo.onrender.com
+      - key: MODEL_SERVICE_URL
+        sync: false
+      # O modelo pode estar dormindo: espera até ele acordar.
+      - key: MODEL_SERVICE_TIMEOUT
+        value: "90"
+      # Gestor/auditor criado na primeira subida.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Instância gratuita tem 512 MB: limita a memória da JVM.
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC"
+
+  # Front-end (Streamlit).
+  - type: web
+    name: sinasc-front
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerContext: ./frontend
+    dockerfilePath: ./frontend/Dockerfile
+    healthCheckPath: /_stcore/health
+    envVars:
+      # Endereço público da API, ex.: https://sinasc-api.onrender.com
+      - key: API_URL
+        sync: false
+      # Na primeira chamada a API e o modelo podem estar acordando.
+      - key: API_TIMEOUT
+        value: "150"
+      - key: API_MOCK
+        value: "0"

@@ -14,4 +14,5 @@ COPY service/ service/
 
 WORKDIR /app/service
 EXPOSE 8000
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# PORT permite que a hospedagem escolha a porta; o padrão é 8000.
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
