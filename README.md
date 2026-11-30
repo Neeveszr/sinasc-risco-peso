@@ -5,8 +5,6 @@ Sistema de apoio à decisão para UBS: alerta o risco de **baixo peso ao nascer*
 > Trabalho Final Integrado — Inteligência Artificial · Governança de Dados · Desenvolvimento Back-end (UNIFSA, Engenharia de Software).
 > **Contexto 4, Variante A.**
 
-> ⚠️ A seção 6 (Governança) ainda está em `TODO` e deve ser preenchida pela frente responsável até 30/11.
-
 ## 1. Problema e usuário
 
 - **Pergunta do modelo:** o bebê nascerá com baixo peso (menos de 2.500 g)?
@@ -34,6 +32,7 @@ SINASC (CSV) → tratamento e governança → treino (scikit-learn Pipeline)
 | [`ml/`](ml/) | Tratamento dos dados, treino, avaliação e serviço do modelo (Python) |
 | [`backend/`](backend/) | API REST em Java + Spring Boot |
 | [`frontend/`](frontend/) | Aplicação web em Streamlit (Python), que consome a API |
+| [`governanca/`](governanca/) | Script de governança (catálogo, qualidade, k-anonimato e contrato da API) e suas saídas agregadas |
 | [`docs/`](docs/) | Model card e documento de governança de dados |
 | [`data/`](data/) | Instruções para obter os dados (conteúdo bruto fora do Git) |
 
@@ -66,14 +65,60 @@ As faixas servem para ordenar a prioridade de acompanhamento e não equivalem ao
 - **Score não calibrado:** a pontuação ordena as gestantes, mas não é a chance de o bebê nascer com baixo peso. O front mostra só a pontuação e a faixa.
 - **Atributos limitados:** só entram os dez dados disponíveis no pré-natal. Fatores importantes, como peso e altura da mãe, tabagismo e hipertensão, não estão na base. O total de consultas e a duração da gestação só são conhecidos no parto e foram removidos para evitar vazamento.
 - **Vieses:** raça/cor da mãe foi excluída por minimização de dados sensíveis, mas isso não garante que o modelo esteja livre de vieses. O desempenho por subgrupo não foi avaliado.
-- **Base restrita:** município de São Paulo, ano de 2024. O modelo não tem validação externa nem clínica e pode não funcionar em outra população ou período.
+- **Base restrita:** município de São Paulo, ano de 2024 (cerca de dois anos antes da data do trabalho). O modelo não tem validação externa nem clínica e pode não funcionar em outra população ou período.
 - **Faixas experimentais:** os limites vêm de percentis do treino e a proporção de gestantes em cada faixa pode mudar com dados novos.
 - **Dados ausentes:** pouca informação de treino com tipo de gravidez ignorado. A sensibilidade a campos ausentes foi testada em um único registro fictício.
 - **Qualidade do registro:** os dados são retrospectivos e têm inconsistências (seção 5 de [`docs/governanca.md`](docs/governanca.md)).
 
 ## 6. Conformidade com a LGPD
 
-TODO: resumo. Detalhes no [documento de governança](docs/governanca.md).
+Resumo do [documento de governança](docs/governanca.md). As tabelas de apoio são geradas por [`governanca/governanca_sinasc.py`](governanca/governanca_sinasc.py) e ficam em [`governanca/saida/`](governanca/saida/).
+
+**Classificação dos dados.** A base não traz nome, CPF nem endereço, mas tem dados pessoais. Raça/cor e todos os atributos de saúde (antecedentes obstétricos, pré-natal, parto e dados do recém-nascido) são **dados pessoais sensíveis** (LGPD, art. 5º, II). Idade, escolaridade, estado civil e ocupação são dados pessoais. Cada coluna tem classificação LGPD, nível de confidencialidade e decisão de uso no catálogo (`01_catalogo_dados.csv`).
+
+**Finalidade e necessidade.** O sistema só usa os dados para apoiar a priorização do pré-natal. O modelo usa apenas os 10 atributos disponíveis nessa fase, e cada um tem justificativa no catálogo. Ficaram de fora:
+
+- **Quase-identificadores sem necessidade:** data de nascimento, município, UF de naturalidade, ocupação e faixa etária do pai.
+- **Raça/cor da mãe:** dado sensível, sem necessidade demonstrada e com risco de discriminação.
+- **Dados do parto e posteriores ao pré-natal:** semanas de gestação, Apgar, tipo de parto, consultas e outros, que também causariam vazamento no modelo.
+
+O formulário do sistema não pede nenhum dado que identifique a gestante.
+
+**Proteção dos dados.**
+
+- Os dados brutos, intermediários e de treino **não são versionados** (`data/` está no `.gitignore`); no repositório só entram contagens e tabelas agregadas.
+- A tabela agregada publicável (`09_tabela_publicavel_k5.csv`) omite células com menos de 5 registros (**k ≥ 5**).
+- Na base de treino, 13,2% dos registros estão em combinações com menos de 5 pessoas. Esse risco é aceito porque a base não é publicada, e é tratado com controle de acesso.
+- Pseudonimização não se aplica, porque a base não tem identificador direto.
+
+**Qualidade dos dados.** Regras de completude, acurácia, consistência e tempestividade, com contagens antes e depois (`02_qualidade_antes_depois.csv`). Nada é excluído por suspeita: só saem 5 duplicatas exatas e 1 registro sem peso (120.786 → 120.780). Valores fora de faixa e inconsistências entre contagens obstétricas são sinalizados para revisão.
+
+**Papéis.** No trabalho, o grupo simula os papéis de um uso real: a Secretaria Municipal da Saúde como controladora e *Data Owner*, a vigilância em saúde como *Data Steward*, a TI ou o provedor de nuvem como *Data Custodian*, a equipe de desenvolvimento e a hospedagem como operadoras, e um encarregado indicado pelo controlador.
+
+**Controle de acesso na aplicação.** Há dois perfis, verificados no back-end (não só na tela):
+
+- **OPERADOR:** faz predições e pode pedir revisão humana das próprias predições.
+- **GESTOR_AUDITOR:** vê o histórico geral com filtros, a auditoria e os pedidos de revisão, e cadastra os usuários. Não existe cadastro público: o primeiro gestor vem das variáveis `ADMIN_EMAIL` e `ADMIN_PASSWORD`.
+
+A matriz completa de papéis × recursos está na seção 7 do documento de governança.
+
+**Segurança.**
+
+- **Senhas:** guardadas só como hash BCrypt.
+- **Autenticação:** token JWT com expiração de 2 horas.
+- **Segredos:** `JWT_SECRET` e a senha do gestor ficam fora do repositório, nas variáveis de ambiente.
+- **Criptografia em trânsito:** HTTPS no sistema publicado.
+- **Auditoria:** registra quem fez cada operação e quando: login, tentativas de login com falha (sem guardar a senha), criação e alteração de usuários, registros, predições e pedidos de revisão.
+
+**Direitos do titular (LGPD, art. 20).** Todo resultado pode ter revisão humana pedida pelo botão **Solicitar revisão humana**. O pedido exige um motivo, fica registrado com data e aparece para o gestor na Auditoria.
+
+**Prazos (propostas).** Retenção do histórico de predições por 5 anos e resposta à revisão em até 5 dias úteis. Os dois prazos estão na tela de Privacidade e dependem de aprovação do controlador.
+
+**Pendências.**
+
+- O gestor ainda não registra a resposta da revisão dentro do sistema.
+- Criptografia em repouso, refresh token e limite de tentativas de login estão propostos, mas não implementados.
+- As descrições do catálogo ainda precisam ser conferidas com o dicionário oficial do SINASC.
 
 ## 7. Como executar
 
@@ -141,8 +186,10 @@ Conforme a Resolução nº 005/2026 (CONSUP) da UNIFSA, declaramos as ferramenta
 
 | Ferramenta | Tarefa | Quem usou |
 |------------|--------|-----------|
-| Claude Code (Anthropic) | Geração do código do front-end (Streamlit), dos testes e do Dockerfile, com revisão e testes feitos pelo integrante | Antonio |
-| | | |
+| Claude Code (Anthropic) | Geração do código do front-end (Streamlit), dos testes, dos Dockerfiles, do docker-compose e da configuração do deploy no Render, além de apoio na revisão dos PRs. Tudo foi revisado e testado pelo integrante | Antonio |
+| ChatGPT (OpenAI) | Apoio na geração de código do pipeline de IA (preparação dos dados, treino e avaliação do modelo), com revisão do integrante | Marcus Mikael |
+| Claude (Anthropic) | Back-end: segurança e usuários (JWT, BCrypt, perfis, CRUD de usuários e auditoria de acessos); ajustes da revisão (segredos de exemplo, cadastro público fechado e auditoria de falhas de login); testes de integração (login, auditoria e senha no PUT) e instruções para Windows no README do back-end; cliente do serviço de IA (`ModeloClient`: conversão dos campos, tratamento dos erros 503 e 422, testes e `DadosPredicao.de(RegistroAnalise)`). Tudo foi revisado, executado e testado pelo integrante (`mvn test` e Swagger) | Rodolfo Dheymison |
+| Claude (Anthropic) | Geração e revisão do script de governança (`governanca/governanca_sinasc.py`) e dos textos do documento de governança, com revisão do integrante | Marcos André |
 
 O grupo é capaz de explicar e defender todo o conteúdo entregue.
 
