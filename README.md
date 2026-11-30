@@ -101,6 +101,23 @@ O PostgreSQL sobe junto, e o Flyway cria as tabelas na primeira execução. Para
 
 > O compose sobe quatro serviços: o banco, o serviço do modelo (`ml/service`, porta 8000, com documentação em http://localhost:8000/docs), a API e o front. A API só sobe depois que o banco e o modelo responderem. Para ver as telas sem a API, use `API_MOCK=1` no `.env`.
 
+### Publicação (Render)
+
+O sistema publicado roda no plano gratuito do [Render](https://render.com), configurado pelo [`render.yaml`](render.yaml): banco PostgreSQL, serviço do modelo, API e front, cada um com seu endereço público.
+
+- **Front-end:** https://sinasc-front.onrender.com
+- **API (Swagger):** https://sinasc-api.onrender.com/swagger-ui.html
+
+> No plano gratuito cada serviço dorme após 15 minutos sem uso. O primeiro acesso depois disso leva cerca de 1 minuto (a primeira predição pode demorar um pouco mais, porque o modelo também acorda). O banco gratuito expira 30 dias após a criação.
+
+Para publicar de novo: no Render, **New > Blueprint**, escolha este repositório e preencha as variáveis pedidas:
+
+- `MODEL_SERVICE_URL`: endereço público do serviço do modelo (ex.: `https://sinasc-modelo.onrender.com`);
+- `API_URL`: endereço público da API (ex.: `https://sinasc-api.onrender.com`);
+- `ADMIN_EMAIL` e `ADMIN_PASSWORD`: gestor/auditor criado na primeira subida.
+
+O `JWT_SECRET` é gerado pelo próprio Render. Os operadores são cadastrados pelo gestor em `POST /api/usuarios` (Swagger).
+
 ### Cada parte separada
 
 - **Back-end:** [`backend/README.md`](backend/README.md) (Java 21, Maven e PostgreSQL pelo `backend/docker-compose.dev.yml`).

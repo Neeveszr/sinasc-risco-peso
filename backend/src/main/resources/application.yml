@@ -8,7 +8,8 @@ spring:
     # Usamos JWT próprio; evita o usuário/senha gerado automaticamente pelo Spring Security.
     exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/sinasc}
+    # DB_URL completo (docker-compose) ou as partes separadas (Render).
+    url: ${DB_URL:jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:sinasc}}
     username: ${DB_USER:sinasc}
     password: ${DB_PASSWORD:sinasc}
   jpa:
