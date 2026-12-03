@@ -29,7 +29,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import br.edu.unifsa.sinasc.entity.RegistroAnalise;
+import br.edu.unifsa.sinasc.model.RegistroAnalise;
 import br.edu.unifsa.sinasc.service.RegistroAnaliseService;
 
 @RestController

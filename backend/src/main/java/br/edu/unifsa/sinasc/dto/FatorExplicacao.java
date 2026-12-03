@@ -1,4 +1,6 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.dto;
+
+import br.edu.unifsa.sinasc.model.Direcao;
 
 /**
  * Um dos principais fatores da explicação (SHAP), do maior impacto para o menor.

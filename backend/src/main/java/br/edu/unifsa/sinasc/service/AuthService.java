@@ -3,12 +3,11 @@ package br.edu.unifsa.sinasc.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import br.edu.unifsa.sinasc.service.AuditoriaService;
 import br.edu.unifsa.sinasc.exception.CredenciaisInvalidasException;
 import br.edu.unifsa.sinasc.security.JwtService;
 import br.edu.unifsa.sinasc.dto.AuthDtos.TokenResponse;
 import br.edu.unifsa.sinasc.dto.UsuarioDtos.UsuarioResponse;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 
 @Service

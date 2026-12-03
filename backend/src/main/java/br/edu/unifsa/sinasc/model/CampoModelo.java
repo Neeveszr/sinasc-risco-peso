@@ -1,4 +1,4 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.model;
 
 import java.util.Arrays;
 import java.util.Optional;

@@ -1,4 +1,4 @@
-package br.edu.unifsa.sinasc.entity;
+package br.edu.unifsa.sinasc.model;
 
 /**
  * Perfis do sistema. O perfil é definido no back-end: só um gestor/auditor cria contas e escolhe o perfil.

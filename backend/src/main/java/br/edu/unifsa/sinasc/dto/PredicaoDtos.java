@@ -6,9 +6,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
-import br.edu.unifsa.sinasc.entity.Predicao;
-import br.edu.unifsa.sinasc.entity.StatusRevisao;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
+import br.edu.unifsa.sinasc.model.Predicao;
+import br.edu.unifsa.sinasc.model.StatusRevisao;
 
 public final class PredicaoDtos {
 

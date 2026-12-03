@@ -12,8 +12,8 @@ import br.edu.unifsa.sinasc.exception.ConflitoException;
 import br.edu.unifsa.sinasc.exception.RecursoNaoEncontradoException;
 import br.edu.unifsa.sinasc.security.AuthUser;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
-import br.edu.unifsa.sinasc.entity.RevisaoHumana;
-import br.edu.unifsa.sinasc.entity.StatusRevisao;
+import br.edu.unifsa.sinasc.model.RevisaoHumana;
+import br.edu.unifsa.sinasc.model.StatusRevisao;
 import br.edu.unifsa.sinasc.repository.RevisaoHumanaRepository;
 
 /** Fila de pedidos de revisão humana e a resposta do gestor/auditor. */

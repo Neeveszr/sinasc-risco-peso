@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import br.edu.unifsa.sinasc.entity.Perfil;
+import br.edu.unifsa.sinasc.model.Perfil;
 
 /**
  * Erros padronizados no formato RFC 7807 (application/problem+json):

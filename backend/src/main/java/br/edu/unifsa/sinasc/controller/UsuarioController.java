@@ -30,8 +30,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import br.edu.unifsa.sinasc.entity.Perfil;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.Perfil;
+import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.service.UsuarioService;
 
 @RestController

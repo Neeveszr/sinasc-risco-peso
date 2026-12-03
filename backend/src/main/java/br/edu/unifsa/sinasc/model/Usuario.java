@@ -1,4 +1,4 @@
-package br.edu.unifsa.sinasc.entity;
+package br.edu.unifsa.sinasc.model;
 
 import java.time.Instant;
 

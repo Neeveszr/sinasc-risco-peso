@@ -1,4 +1,4 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -26,7 +26,11 @@ import org.springframework.web.client.RestClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
+import br.edu.unifsa.sinasc.dto.DadosPredicao;
+import br.edu.unifsa.sinasc.dto.FatorExplicacao;
+import br.edu.unifsa.sinasc.dto.ResultadoModelo;
+import br.edu.unifsa.sinasc.model.Direcao;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
 import br.edu.unifsa.sinasc.exception.ModeloEntradaInvalidaException;
 import br.edu.unifsa.sinasc.exception.ModeloIndisponivelException;
 
