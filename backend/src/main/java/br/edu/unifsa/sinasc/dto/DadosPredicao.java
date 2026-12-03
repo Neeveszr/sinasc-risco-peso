@@ -1,11 +1,10 @@
 package br.edu.unifsa.sinasc.dto;
 
-import br.edu.unifsa.sinasc.service.ModeloClient;
 import br.edu.unifsa.sinasc.model.RegistroAnalise;
 
 /**
  * Dados do pré-natal que o back-end envia ao serviço de IA, com os nomes em camelCase que o front usa
- * (governanca/saida/06_contrato_entrada_api.json). O {@link ModeloClient} converte para os nomes do SINASC.
+ * (governanca/saida/06_contrato_entrada_api.json). O {@code ModeloClient} (service) converte para os nomes do SINASC.
  * <p>
  * Este record NÃO valida nada: a validação da entrada é feita uma única vez, no RegistroRequest
  * (pacote dto). Para montar os dados a partir de um registro já salvo, use {@link #de(RegistroAnalise)}.

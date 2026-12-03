@@ -21,7 +21,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 /**
  * Erros padronizados no formato RFC 7807 (application/problem+json):
  * title, status, detail (e "erros" nas validações).
- * Quem criar exceções novas (ex.: serviço do modelo fora do ar) só adiciona um método aqui.
+ * Para uma exceção nova, basta adicionar um método aqui.
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {

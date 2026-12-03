@@ -125,6 +125,28 @@ class RegistroAnaliseTest extends ApiTestBase {
                         "A soma de partos normais e cesáreos não pode ultrapassar as gestações anteriores"));
     }
 
+    /** As mensagens são próprias: não dependem do idioma do servidor nem do pedido. */
+    @Test
+    void errosDeValidacaoVoltamEmPortugues() throws Exception {
+        criarUsuario("ana@teste.com", Perfil.OPERADOR);
+        String token = token("ana@teste.com", SENHA);
+
+        String registroInvalido = REGISTRO_VALIDO
+                .replace("\"gestacoesAnteriores\": 2", "\"gestacoesAnteriores\": 16")
+                .replace("\"mesInicioPrenatal\": 2", "\"mesInicioPrenatal\": 10")
+                .replace("\"perdasFetais\": 0,", "");
+
+        mockMvc.perform(post("/api/registros")
+                .header("Authorization", "Bearer " + token)
+                .header("Accept-Language", "en")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(registroInvalido))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.erros[?(@.campo == 'gestacoesAnteriores')].mensagem").value("deve ser de 0 a 15"))
+                .andExpect(jsonPath("$.erros[?(@.campo == 'mesInicioPrenatal')].mensagem").value("deve ser de 1 a 9"))
+                .andExpect(jsonPath("$.erros[?(@.campo == 'perdasFetais')].mensagem").value("é obrigatório"));
+    }
+
     @Test
     void gestorNaoConsegueCriarRegistro() throws Exception {
         criarUsuario("gestor@teste.com", Perfil.GESTOR_AUDITOR);

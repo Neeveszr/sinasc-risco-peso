@@ -27,22 +27,33 @@ public final class RegistroAnaliseDtos {
 
             Integer tipoGravidez,
 
-            @NotNull @Min(0) @Max(15)
+            @NotNull(message = "é obrigatório")
+            @Min(value = 0, message = "deve ser de 0 a 15")
+            @Max(value = 15, message = "deve ser de 0 a 15")
             Integer gestacoesAnteriores,
 
-            @NotNull @Min(0) @Max(15)
+            @NotNull(message = "é obrigatório")
+            @Min(value = 0, message = "deve ser de 0 a 15")
+            @Max(value = 15, message = "deve ser de 0 a 15")
             Integer partosNormais,
 
-            @NotNull @Min(0) @Max(15)
+            @NotNull(message = "é obrigatório")
+            @Min(value = 0, message = "deve ser de 0 a 15")
+            @Max(value = 15, message = "deve ser de 0 a 15")
             Integer partosCesareos,
 
-            @NotNull @Min(0) @Max(15)
+            @NotNull(message = "é obrigatório")
+            @Min(value = 0, message = "deve ser de 0 a 15")
+            @Max(value = 15, message = "deve ser de 0 a 15")
             Integer filhosVivos,
 
-            @NotNull @Min(0) @Max(15)
+            @NotNull(message = "é obrigatório")
+            @Min(value = 0, message = "deve ser de 0 a 15")
+            @Max(value = 15, message = "deve ser de 0 a 15")
             Integer perdasFetais,
 
-            @Min(1) @Max(9)
+            @Min(value = 1, message = "deve ser de 1 a 9")
+            @Max(value = 9, message = "deve ser de 1 a 9")
             Integer mesInicioPrenatal
     ) {
         @AssertTrue(message = "estado civil inválido")

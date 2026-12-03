@@ -1,0 +1,6 @@
+# A imagem só usa pom.xml e src/ (ver Dockerfile); o resto não vai para o build.
+target/
+.env
+.idea/
+.vscode/
+*.iml
