@@ -2,7 +2,7 @@ package br.edu.unifsa.sinasc.modelo;
 
 import java.util.List;
 
-import br.edu.unifsa.sinasc.analise.FaixaRisco;
+import br.edu.unifsa.sinasc.entity.FaixaRisco;
 
 /**
  * Resposta do serviço de IA, já validada e convertida.

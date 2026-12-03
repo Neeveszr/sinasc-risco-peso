@@ -26,7 +26,7 @@ import org.springframework.web.client.RestClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import br.edu.unifsa.sinasc.analise.FaixaRisco;
+import br.edu.unifsa.sinasc.entity.FaixaRisco;
 import br.edu.unifsa.sinasc.exception.ModeloEntradaInvalidaException;
 import br.edu.unifsa.sinasc.exception.ModeloIndisponivelException;
 

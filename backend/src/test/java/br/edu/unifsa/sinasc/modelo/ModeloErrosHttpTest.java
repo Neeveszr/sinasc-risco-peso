@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
 import br.edu.unifsa.sinasc.exception.GlobalExceptionHandler;
+import br.edu.unifsa.sinasc.entity.FaixaRisco;
 
 /**
  * Como os erros do serviço de IA chegam a quem chama a API: 503 e 422 no formato padrão (problem+json).

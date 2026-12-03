@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
-import br.edu.unifsa.sinasc.analise.RegistroAnalise;
+import br.edu.unifsa.sinasc.entity.RegistroAnalise;
 
 /** DadosPredicao.de(RegistroAnalise): cada campo do registro vai para o campo certo. */
 class DadosPredicaoTest {

@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import br.edu.unifsa.sinasc.usuario.Perfil;
-import br.edu.unifsa.sinasc.usuario.Usuario;
+import br.edu.unifsa.sinasc.entity.Perfil;
+import br.edu.unifsa.sinasc.entity.Usuario;
 
 /** PUT /api/usuarios/{id}: a senha é opcional (omitida = não troca); "" é rejeitada com 422. */
 class AtualizacaoUsuarioTest extends ApiTestBase {

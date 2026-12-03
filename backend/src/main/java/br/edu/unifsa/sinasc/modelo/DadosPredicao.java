@@ -1,6 +1,6 @@
 package br.edu.unifsa.sinasc.modelo;
 
-import br.edu.unifsa.sinasc.analise.RegistroAnalise;
+import br.edu.unifsa.sinasc.entity.RegistroAnalise;
 
 /**
  * Dados do pré-natal que o back-end envia ao serviço de IA, com os nomes em camelCase que o front usa
