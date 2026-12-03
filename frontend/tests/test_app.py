@@ -186,7 +186,7 @@ def test_criar_predicao_salva_o_registro_e_depois_pede_a_predicao(monkeypatch):
 
     assert [(m, c) for m, c, _ in chamadas] == [("POST", "/api/registros"), ("POST", "/api/registros/7/predicoes")]
     assert chamadas[0][2]["json"] == {"tipoGravidez": 1}
-    assert resultado["revisaoSolicitada"] is False
+    assert resultado["id"] == 5
 
 
 def test_listar_predicoes_manda_faixa_e_datas_como_instante(monkeypatch):
@@ -194,14 +194,13 @@ def test_listar_predicoes_manda_faixa_e_datas_como_instante(monkeypatch):
 
     api, chamadas = _api_real(monkeypatch, [_Resposta({"content": [{"id": 1}], "totalElements": 1})])
 
-    pagina = api.listar_predicoes("tok", date(2026, 11, 1), date(2026, 11, 29), 3, "ALTO")
+    api.listar_predicoes("tok", date(2026, 11, 1), date(2026, 11, 29), 3, "ALTO")
 
     params = chamadas[0][2]["params"]
     assert params["faixaRisco"] == "ALTO" and "faixa" not in params
     assert params["inicio"] == "2026-11-01T03:00:00Z"            # 00:00 em Brasília
     assert params["fim"].startswith("2026-11-30T02:59:59")        # 23:59:59 em Brasília
     assert params["usuarioId"] == 3
-    assert pagina["content"][0]["revisaoSolicitada"] is False
 
 
 def test_erro_de_validacao_mostra_o_rotulo_do_campo(monkeypatch):

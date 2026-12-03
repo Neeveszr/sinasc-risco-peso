@@ -4,12 +4,12 @@ Todas as chamadas do front passam por aqui. Em modo demonstração (API_MOCK=1),
 as funções devolvem respostas fictícias de mock.py com o mesmo formato.
 
 Rotas usadas:
-- POST /api/auth/login                    -> login (Rodolfo)
-- GET  /api/usuarios                      -> filtro da Auditoria (Rodolfo)
-- POST /api/registros                     -> salva os 10 atributos (Carlos)
-- POST /api/registros/{id}/predicoes      -> chama o modelo e grava a predição (Carlos)
-- GET  /api/predicoes                     -> histórico com filtros e paginação, gestor/auditor (Carlos)
-- POST /api/predicoes/{id}/revisao        -> pedido de revisão humana (Carlos)
+- POST /api/auth/login                    -> login
+- GET  /api/usuarios                      -> filtro da Auditoria
+- POST /api/registros                     -> salva os 10 atributos
+- POST /api/registros/{id}/predicoes      -> chama o modelo e grava a predição
+- GET  /api/predicoes                     -> histórico com filtros e paginação, gestor/auditor
+- POST /api/predicoes/{id}/revisao        -> pedido de revisão humana
 - GET  /api/revisoes                      -> fila de pedidos de revisão, gestor/auditor
 - PUT  /api/revisoes/{id}/conclusao       -> resposta do gestor ao pedido (parecer)
 """
@@ -79,12 +79,6 @@ def _instante(dia, fim_do_dia=False):
     return datetime.combine(dia, hora, FUSO).astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
-def _completar(predicao):
-    """Campos que a tela usa e a API pode não mandar."""
-    predicao.setdefault("revisaoSolicitada", False)
-    return predicao
-
-
 def criar_predicao(token, dados):
     """Salva o registro com os 10 atributos, pede a predição e devolve a predição gravada.
 
@@ -94,8 +88,7 @@ def criar_predicao(token, dados):
     if config.MODO_DEMO:
         return mock.criar_predicao(dados, mock.usuario_do_token(token))
     registro = _requisicao("POST", "/api/registros", token, json=dados)
-    predicao = _requisicao("POST", f"/api/registros/{registro['id']}/predicoes", token)
-    return _completar(predicao)
+    return _requisicao("POST", f"/api/registros/{registro['id']}/predicoes", token)
 
 
 def solicitar_revisao(token, predicao_id, motivo):
@@ -147,9 +140,5 @@ def listar_predicoes(token, inicio=None, fim=None, usuario_id=None, faixa=None, 
     }
     params = {k: v for k, v in params.items() if v is not None}
     if config.MODO_DEMO:
-        pagina_api = mock.listar_predicoes(params)
-    else:
-        pagina_api = _requisicao("GET", "/api/predicoes", token, params=params)
-    for predicao in pagina_api.get("content", []):
-        _completar(predicao)
-    return pagina_api
+        return mock.listar_predicoes(params)
+    return _requisicao("GET", "/api/predicoes", token, params=params)
