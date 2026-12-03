@@ -110,7 +110,7 @@ def criar_predicao(dados, usuario=None):
     global _proximo_id
     score, fatores = _calcular(dados)
     usuario = usuario or _USUARIOS["operador"]
-    # Mesmo formato do PredicaoResponse do back-end, mais revisaoSolicitada.
+    # Mesmo formato do PredicaoResponse do back-end.
     predicao = {
         "id": _proximo_id,
         "registroAnaliseId": _proximo_id,

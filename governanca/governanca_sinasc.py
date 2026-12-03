@@ -184,7 +184,7 @@ def checar(df, fase):
         add("Acurácia", "A7", "GRAVIDEZ fora do domínio SINASC", fora("GRAVIDEZ", DOMINIO_CODIGO["tipo_gravidez"]))
         add("Acurácia", "A8", "MESPRENAT fora de 1 a 9 da API (inclui 99 e 10)", fora("MESPRENAT", DOMINIO_CODIGO["mes_inicio_prenatal"]))
         for c in CONTAGENS:
-            col = FEATURES_ORIGEM[c]
+            col = FEATURES[c]
             v = num(col)
             add("Acurácia", "A9", f"{col} acima de {MAX_CONTAGEM} (implausível)", v > MAX_CONTAGEM)
         ano = pd.to_datetime(df["DTNASC2"], errors="coerce").dt.year
@@ -202,9 +202,6 @@ def checar(df, fase):
             add("Acurácia", "A10", f"Valores fora do domínio após tratamento: {nome}", v.notna() & ~v.isin(validos))
         add("Completude", "C2", "Alvo baixo_peso ausente", df["baixo_peso"].isna())
     return r
-
-
-FEATURES_ORIGEM = {k: v for k, v in FEATURES.items()}
 
 
 def transformar(df, log):

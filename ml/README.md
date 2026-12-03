@@ -1,6 +1,6 @@
 # ml — Dados, modelo e serviço de predição
 
-Responsáveis: Marcus Mikael (dados e modelagem), João Pedro Lima (avaliação, explicabilidade e serviço).
+Responsáveis: Marcus Mikael (dados e modelagem), JP Lima (avaliação, explicabilidade e serviço).
 
 | Pasta | Conteúdo |
 |-------|----------|
