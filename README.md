@@ -33,7 +33,7 @@ SINASC (CSV) → tratamento e governança → treino (scikit-learn Pipeline)
 | Pasta | Conteúdo |
 |-------|----------|
 | [`ml/`](ml/) | Tratamento dos dados, treino, avaliação e serviço do modelo (Python) |
-| [`backend/`](backend/) | API REST em Java + Spring Boot |
+| [`backend/`](backend/) | API REST em Java + Spring Boot, em camadas (controller, service, repository) |
 | [`frontend/`](frontend/) | Aplicação web em Streamlit (Python), que consome a API |
 | [`governanca/`](governanca/) | Script de governança (catálogo, qualidade, k-anonimato e contrato da API) e suas saídas agregadas |
 | [`docs/`](docs/) | Model card e documento de governança de dados |
