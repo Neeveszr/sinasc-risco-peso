@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import br.edu.unifsa.sinasc.config.ValoresDeExemplo;
-import br.edu.unifsa.sinasc.usuario.Perfil;
+import br.edu.unifsa.sinasc.entity.Perfil;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;

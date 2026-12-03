@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-import br.edu.unifsa.sinasc.usuario.Perfil;
+import br.edu.unifsa.sinasc.entity.Perfil;
 import io.jsonwebtoken.JwtException;
 
 class JwtServiceTest {

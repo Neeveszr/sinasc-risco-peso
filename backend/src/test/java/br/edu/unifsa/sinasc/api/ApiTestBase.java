@@ -18,9 +18,10 @@ import org.springframework.test.web.servlet.ResultActions;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import br.edu.unifsa.sinasc.usuario.Perfil;
-import br.edu.unifsa.sinasc.usuario.Usuario;
-import br.edu.unifsa.sinasc.usuario.UsuarioService;
+import br.edu.unifsa.sinasc.entity.Perfil;
+import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.service.UsuarioService;
+import br.edu.unifsa.sinasc.entity.Predicao;
 
 /**
  * Base dos testes de integração: sobe a API inteira (com segurança e JWT) em memória.

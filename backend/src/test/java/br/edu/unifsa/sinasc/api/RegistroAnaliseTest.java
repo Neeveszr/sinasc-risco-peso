@@ -7,7 +7,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-import br.edu.unifsa.sinasc.usuario.Perfil;
+import br.edu.unifsa.sinasc.entity.Perfil;
 
 class RegistroAnaliseTest extends ApiTestBase {
 
