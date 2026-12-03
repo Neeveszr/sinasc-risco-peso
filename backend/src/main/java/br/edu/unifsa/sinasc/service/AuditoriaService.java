@@ -1,26 +1,18 @@
 package br.edu.unifsa.sinasc.service;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.edu.unifsa.sinasc.repository.UsuarioRepository;
-import jakarta.persistence.criteria.Predicate;
 import br.edu.unifsa.sinasc.dto.LogAcessoResponse;
 import br.edu.unifsa.sinasc.model.LogAcesso;
-import br.edu.unifsa.sinasc.model.Predicao;
-import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.repository.LogAcessoRepository;
+import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 
 /**
- * Registra e consulta acessos. Quem precisar auditar uma ação (ex.: Carlos, ao gerar ou consultar
- * uma predição) chama:
+ * Registra e consulta acessos. Os services chamam {@link #registrar} ao fim de cada operação, por exemplo:
  * <pre>
  * auditoriaService.registrar(logado.id(), "PREDICAO_CRIAR", "predicao/" + id);
  * </pre>
@@ -70,17 +62,8 @@ public class AuditoriaService {
     /** Filtros opcionais: usuário e ação (ex.: LOGIN_FALHA). */
     @Transactional(readOnly = true)
     public Page<LogAcessoResponse> listar(Long usuarioId, String acao, Pageable pageable) {
-        Specification<LogAcesso> filtro = (root, query, cb) -> {
-            List<Predicate> condicoes = new ArrayList<>();
-            if (usuarioId != null) {
-                condicoes.add(cb.equal(root.get("usuario").get("id"), usuarioId));
-            }
-            if (acao != null && !acao.isBlank()) {
-                condicoes.add(cb.equal(root.get("acao"), acao.trim()));
-            }
-            return cb.and(condicoes.toArray(new Predicate[0]));
-        };
-        return repository.findAll(filtro, pageable).map(LogAcessoResponse::de);
+        String filtroAcao = (acao == null || acao.isBlank()) ? null : acao.trim();
+        return repository.buscar(usuarioId, filtroAcao, pageable).map(LogAcessoResponse::de);
     }
 
     private static LogAcesso novo(String acao, String recurso) {

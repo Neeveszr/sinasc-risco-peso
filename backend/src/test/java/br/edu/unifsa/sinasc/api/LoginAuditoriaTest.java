@@ -15,10 +15,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 
-import br.edu.unifsa.sinasc.security.AuthUser;
 import br.edu.unifsa.sinasc.model.Perfil;
 import br.edu.unifsa.sinasc.model.Usuario;
-import br.edu.unifsa.sinasc.service.UsuarioService;
 
 /** Falhas de login (401 + LOGIN_FALHA com o motivo certo) e filtros de GET /api/auditoria/acessos. */
 class LoginAuditoriaTest extends ApiTestBase {
@@ -52,8 +50,7 @@ class LoginAuditoriaTest extends ApiTestBase {
     @Test
     void contaInativaRetorna401EGravaLoginFalha() throws Exception {
         Usuario ana = criarUsuario("ana@teste.com", Perfil.OPERADOR);
-        Usuario gestor = criarUsuario("gestor@teste.com", Perfil.GESTOR_AUDITOR);
-        usuarioService.desativar(ana.getId(), comoUsuarioLogado(gestor));
+        desativar(ana);
 
         // a senha está certa, mas a conta está inativa
         login("ana@teste.com", SENHA).andExpect(status().isUnauthorized());
@@ -68,7 +65,7 @@ class LoginAuditoriaTest extends ApiTestBase {
     void asTresFalhasDevolvemExatamenteAMesmaRespostaParaQuemTentaLogar() throws Exception {
         Usuario ana = criarUsuario("ana@teste.com", Perfil.OPERADOR);
         Usuario inativa = criarUsuario("inativa@teste.com", Perfil.OPERADOR);
-        usuarioService.desativar(inativa.getId(), comoUsuarioLogado(ana));
+        desativar(inativa);
 
         String emailInexistente = corpo401(login("ninguem@teste.com", SENHA));
         String senhaErrada = corpo401(login("ana@teste.com", "senha-errada-123"));
@@ -144,8 +141,9 @@ class LoginAuditoriaTest extends ApiTestBase {
         return registros.get(0);
     }
 
-    private static AuthUser comoUsuarioLogado(Usuario usuario) {
-        return new AuthUser(usuario.getId(), usuario.getEmail(), usuario.getPerfil());
+    /** Desativa direto no banco, para o único registro de auditoria ser o da tentativa de login. */
+    private void desativar(Usuario usuario) {
+        jdbc.update("update usuario set ativo = false where id = ?", usuario.getId());
     }
 
     private static String corpo401(ResultActions resposta) throws Exception {

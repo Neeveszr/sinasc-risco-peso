@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-import br.edu.unifsa.sinasc.model.Perfil;
 
 /**
  * Erros padronizados no formato RFC 7807 (application/problem+json):
@@ -37,6 +36,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(ConflitoException.class)
     public ProblemDetail conflito(ConflitoException ex) {
         return problema(HttpStatus.CONFLICT, "Conflito", ex.getMessage());
+    }
+
+    @ExceptionHandler(RegraNegocioException.class)
+    public ProblemDetail regraNegocio(RegraNegocioException ex) {
+        return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negócio violada", ex.getMessage());
+    }
+
+    @ExceptionHandler(RequisicaoInvalidaException.class)
+    public ProblemDetail requisicaoInvalida(RequisicaoInvalidaException ex) {
+        return problema(HttpStatus.BAD_REQUEST, "Requisição inválida", ex.getMessage());
+    }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ProblemDetail acessoNegadoAoRecurso(AcessoNegadoException ex) {
+        return problema(HttpStatus.FORBIDDEN, "Acesso negado", ex.getMessage());
     }
 
     /** Rede de segurança para duas requisições simultâneas com o mesmo e-mail. */

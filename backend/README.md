@@ -177,12 +177,18 @@ br.edu.unifsa.sinasc
 └── config       Swagger, criação do gestor inicial e valores de exemplo
 ```
 
-O controller não acessa o repository direto: sempre passa pelo service.
+O papel de cada camada:
 
-- **Usuário logado:** `@AuthenticationPrincipal AuthUser logado` no controller (`logado.id()`, `logado.perfil()`).
+- **Controller:** recebe a requisição, valida a entrada (`@Valid`), confere o perfil (`@PreAuthorize`) e chama um service. Não tem regra de negócio nem acessa o banco.
+- **Service:** aplica as regras (quem pode acessar o quê, histórico imutável, revisão pendente única), grava a auditoria e devolve DTOs. O controller nunca recebe uma entidade.
+- **Repository:** faz as consultas. As que têm filtros opcionais (histórico de predições e auditoria) usam `@Query` com JPQL.
+
+Detalhes:
+
+- **Usuário logado:** `@AuthenticationPrincipal AuthUser logado` no controller (`logado.id()`, `logado.perfil()`), repassado ao service.
 - **Perfis nas rotas:** `@PreAuthorize(Permissoes.OPERADOR)` ou `@PreAuthorize(Permissoes.GESTOR_AUDITOR)`, definidos num ponto único (`security/Permissoes.java`).
-- **Auditoria:** `auditoriaService.registrar(logado.id(), "PREDICAO_CRIAR", "predicao/" + id)`, sem dados pessoais no texto.
-- **Erros:** `RecursoNaoEncontradoException` (404) e `ConflitoException` (409), tratadas em `exception/GlobalExceptionHandler.java`.
+- **Auditoria:** feita nos services, ao fim de cada operação: `auditoriaService.registrar(logado.id(), "PREDICAO_CRIAR", "predicao/" + id)`, sem dados pessoais no texto.
+- **Erros:** os services lançam as exceções do pacote `exception`, tratadas em `exception/GlobalExceptionHandler.java`: `RequisicaoInvalidaException` (400), `AcessoNegadoException` (403), `RecursoNaoEncontradoException` (404), `ConflitoException` (409) e `RegraNegocioException` (422).
 - **Banco:** migrations do Flyway em `src/main/resources/db/migration`: `V1` (usuário e auditoria), `V2` (falhas de login), `V3` (registros, predições e revisões) e `V4` (motivo da revisão).
 
 ## Decisões e pendências

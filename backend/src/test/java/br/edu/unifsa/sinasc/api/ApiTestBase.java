@@ -12,6 +12,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -20,7 +21,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import br.edu.unifsa.sinasc.model.Perfil;
 import br.edu.unifsa.sinasc.model.Usuario;
-import br.edu.unifsa.sinasc.service.UsuarioService;
+import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 import br.edu.unifsa.sinasc.model.Predicao;
 
 /**
@@ -42,7 +43,10 @@ public abstract class ApiTestBase {
     protected JdbcTemplate jdbc;
 
     @Autowired
-    protected UsuarioService usuarioService;
+    protected UsuarioRepository usuarioRepository;
+
+    @Autowired
+    protected PasswordEncoder passwordEncoder;
 
     @Autowired
     protected ObjectMapper objectMapper;
@@ -57,7 +61,13 @@ public abstract class ApiTestBase {
     }
 
     protected Usuario criarUsuario(String email, Perfil perfil) {
-        return usuarioService.criar("Usuario Teste", email, SENHA, perfil);
+        Usuario usuario = new Usuario();
+        usuario.setNome("Usuario Teste");
+        usuario.setEmail(email);
+        usuario.setSenhaHash(passwordEncoder.encode(SENHA));
+        usuario.setPerfil(perfil);
+        usuario.setAtivo(true);
+        return usuarioRepository.save(usuario);
     }
 
     protected ResultActions login(String email, String senha) throws Exception {

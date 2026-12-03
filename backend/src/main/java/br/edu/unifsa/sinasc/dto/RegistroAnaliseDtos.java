@@ -95,7 +95,7 @@ public final class RegistroAnaliseDtos {
                     registro.getPartosCesareos(),
                     registro.getFilhosVivos(),
                     registro.getPerdasFetais(),
-                    registro.getMesPreNatal(),
+                    registro.getMesInicioPrenatal(),
                     registro.getCriadoEm()
             );
         }

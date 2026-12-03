@@ -128,6 +128,19 @@ class PredicaoTest extends ApiTestBase {
                 .andExpect(jsonPath("$.fatores[0].campo").value("faixaEtaria"));
     }
 
+    /** A auditoria é feita pelos services: criar o registro e gerar a predição deixam um registro cada. */
+    @Test
+    void criarRegistroEGerarPredicaoFicamNaAuditoria() throws Exception {
+        criarUsuario("operador@teste.com", Perfil.OPERADOR);
+        String token = token("operador@teste.com", SENHA);
+
+        Long predicaoId = criarPredicao(token);
+
+        List<String> acoes = logs().stream().map(log -> (String) log.get("acao")).toList();
+        org.junit.jupiter.api.Assertions.assertEquals(List.of("LOGIN", "REGISTRO_CRIAR", "PREDICAO_CRIAR"), acoes);
+        org.junit.jupiter.api.Assertions.assertEquals("predicao/" + predicaoId, logs().get(2).get("recurso"));
+    }
+
     @Test
     void deveSolicitarRevisaoComSucessoEAuditar() throws Exception {
         criarUsuario("operador@teste.com", Perfil.OPERADOR);

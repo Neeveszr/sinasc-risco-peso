@@ -1,4 +1,3 @@
-
 package br.edu.unifsa.sinasc.controller;
 
 import java.net.URI;
@@ -20,17 +19,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import br.edu.unifsa.sinasc.service.AuditoriaService;
 import br.edu.unifsa.sinasc.dto.RegistroAnaliseDtos.RegistroRequest;
 import br.edu.unifsa.sinasc.dto.RegistroAnaliseDtos.RegistroResponse;
 import br.edu.unifsa.sinasc.security.AuthUser;
 import br.edu.unifsa.sinasc.security.Permissoes;
+import br.edu.unifsa.sinasc.service.RegistroAnaliseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import br.edu.unifsa.sinasc.model.RegistroAnalise;
-import br.edu.unifsa.sinasc.service.RegistroAnaliseService;
 
 @RestController
 @RequestMapping("/api/registros")
@@ -39,13 +36,9 @@ import br.edu.unifsa.sinasc.service.RegistroAnaliseService;
 public class RegistroAnaliseController {
 
     private final RegistroAnaliseService registroService;
-    private final AuditoriaService auditoriaService;
 
-    public RegistroAnaliseController(
-            RegistroAnaliseService registroService,
-            AuditoriaService auditoriaService) {
+    public RegistroAnaliseController(RegistroAnaliseService registroService) {
         this.registroService = registroService;
-        this.auditoriaService = auditoriaService;
     }
 
     @Operation(summary = "Lista registros de análise")
@@ -53,79 +46,44 @@ public class RegistroAnaliseController {
     @PreAuthorize(Permissoes.QUALQUER_PERFIL)
     public Page<RegistroResponse> listar(
             @AuthenticationPrincipal AuthUser logado,
-            @PageableDefault(size = 20, sort = "criadoEm", direction = Sort.Direction.DESC)
-            Pageable pageable) {
-
-        return registroService.listar(logado, pageable)
-                .map(RegistroResponse::de);
+            @PageableDefault(size = 20, sort = "criadoEm", direction = Sort.Direction.DESC) Pageable pageable) {
+        return registroService.listar(logado, pageable);
     }
 
     @Operation(summary = "Busca um registro de análise pelo ID")
     @GetMapping("/{id}")
     @PreAuthorize(Permissoes.QUALQUER_PERFIL)
-    public RegistroResponse buscar(
-            @PathVariable Long id,
-            @AuthenticationPrincipal AuthUser logado) {
-
-        return RegistroResponse.de(registroService.buscar(id, logado));
+    public RegistroResponse buscar(@PathVariable Long id, @AuthenticationPrincipal AuthUser logado) {
+        return registroService.buscar(id, logado);
     }
 
     @Operation(summary = "Cria um registro de análise")
     @PostMapping
     @PreAuthorize(Permissoes.OPERADOR)
-    public ResponseEntity<RegistroResponse> criar(
-            @Valid @RequestBody RegistroRequest dados,
-            @AuthenticationPrincipal AuthUser logado) {
-
-        RegistroAnalise criado = registroService.criar(dados, logado);
-
-        auditoriaService.registrar(
-                logado.id(),
-                "REGISTRO_CRIAR",
-                "registro_analise/" + criado.getId());
-
+    public ResponseEntity<RegistroResponse> criar(@Valid @RequestBody RegistroRequest dados,
+                                                  @AuthenticationPrincipal AuthUser logado) {
+        RegistroResponse criado = registroService.criar(dados, logado);
         URI local = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
-                .buildAndExpand(criado.getId())
+                .buildAndExpand(criado.id())
                 .toUri();
-
-        return ResponseEntity.created(local)
-                .body(RegistroResponse.de(criado));
+        return ResponseEntity.created(local).body(criado);
     }
 
     @Operation(summary = "Atualiza um registro de análise")
     @PutMapping("/{id}")
-   @PreAuthorize(Permissoes.OPERADOR)
-    public RegistroResponse atualizar(
-            @PathVariable Long id,
-            @Valid @RequestBody RegistroRequest dados,
-            @AuthenticationPrincipal AuthUser logado) {
-
-        RegistroAnalise atualizado =
-                registroService.atualizar(id, dados, logado);
-
-        auditoriaService.registrar(
-                logado.id(),
-                "REGISTRO_ATUALIZAR",
-                "registro_analise/" + id);
-
-        return RegistroResponse.de(atualizado);
+    @PreAuthorize(Permissoes.OPERADOR)
+    public RegistroResponse atualizar(@PathVariable Long id,
+                                      @Valid @RequestBody RegistroRequest dados,
+                                      @AuthenticationPrincipal AuthUser logado) {
+        return registroService.atualizar(id, dados, logado);
     }
 
     @Operation(summary = "Exclui um registro de análise")
     @DeleteMapping("/{id}")
-  @PreAuthorize(Permissoes.OPERADOR)
-    public ResponseEntity<Void> excluir(
-            @PathVariable Long id,
-            @AuthenticationPrincipal AuthUser logado) {
-
+    @PreAuthorize(Permissoes.OPERADOR)
+    public ResponseEntity<Void> excluir(@PathVariable Long id, @AuthenticationPrincipal AuthUser logado) {
         registroService.excluir(id, logado);
-
-        auditoriaService.registrar(
-                logado.id(),
-                "REGISTRO_EXCLUIR",
-                "registro_analise/" + id);
-
         return ResponseEntity.noContent().build();
     }
 }

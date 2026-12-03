@@ -113,27 +113,29 @@ class RegistroAnaliseTest extends ApiTestBase {
         String token = token("ana@teste.com", SENHA);
 
         String registroInvalido = REGISTRO_VALIDO
-        .replace("\"gestacoesAnteriores\": 2", "\"gestacoesAnteriores\": 1")
-        .replace("\"partosCesareos\": 0", "\"partosCesareos\": 1");
+                .replace("\"gestacoesAnteriores\": 2", "\"gestacoesAnteriores\": 1")
+                .replace("\"partosCesareos\": 0", "\"partosCesareos\": 1");
 
         mockMvc.perform(post("/api/registros")
                 .header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(registroInvalido))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.detail").value(
+                        "A soma de partos normais e cesáreos não pode ultrapassar as gestações anteriores"));
     }
 
-@Test
-void gestorNaoConsegueCriarRegistro() throws Exception {
-    criarUsuario("gestor@teste.com", Perfil.GESTOR_AUDITOR);
-    String tokenGestor = token("gestor@teste.com", SENHA);
+    @Test
+    void gestorNaoConsegueCriarRegistro() throws Exception {
+        criarUsuario("gestor@teste.com", Perfil.GESTOR_AUDITOR);
+        String tokenGestor = token("gestor@teste.com", SENHA);
 
-    mockMvc.perform(post("/api/registros")
-            .header("Authorization", "Bearer " + tokenGestor)
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(REGISTRO_VALIDO))
-            .andExpect(status().isForbidden());
-}
+        mockMvc.perform(post("/api/registros")
+                .header("Authorization", "Bearer " + tokenGestor)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(REGISTRO_VALIDO))
+                .andExpect(status().isForbidden());
+    }
 
     @Test
     void requisicaoSemTokenRetorna401() throws Exception {
