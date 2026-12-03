@@ -52,7 +52,7 @@ public class RegistroAnalise {
     private Integer perdasFetais;
 
     @Column(name = "mes_pre_natal")
-    private Integer mesPreNatal;
+    private Integer mesInicioPrenatal;
 
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm = Instant.now();
@@ -89,8 +89,8 @@ public class RegistroAnalise {
     public Integer getPerdasFetais() { return perdasFetais; }
     public void setPerdasFetais(Integer perdasFetais) { this.perdasFetais = perdasFetais; }
 
-    public Integer getMesPreNatal() { return mesPreNatal; }
-    public void setMesPreNatal(Integer mesPreNatal) { this.mesPreNatal = mesPreNatal; }
+    public Integer getMesInicioPrenatal() { return mesInicioPrenatal; }
+    public void setMesInicioPrenatal(Integer mesInicioPrenatal) { this.mesInicioPrenatal = mesInicioPrenatal; }
 
     public Instant getCriadoEm() { return criadoEm; }
 }

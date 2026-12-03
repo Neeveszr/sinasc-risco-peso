@@ -5,6 +5,8 @@ import java.time.Instant;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -34,7 +36,7 @@ public class Predicao {
     @Column(name = "score", nullable = false, updatable = false)
     private Double score;
 
-    @jakarta.persistence.Enumerated(jakarta.persistence.EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     @Column(name = "faixa_risco", nullable = false, length = 10, updatable = false)
     private FaixaRisco faixaRisco;
 

@@ -4,7 +4,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
@@ -14,7 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
@@ -51,7 +50,7 @@ import br.edu.unifsa.sinasc.exception.ModeloIndisponivelException;
  * </ul>
  * A URL vem de MODEL_SERVICE_URL e o tempo limite de MODEL_SERVICE_TIMEOUT (segundos).
  */
-@Component
+@Service
 public class ModeloClient {
 
     private static final Logger log = LoggerFactory.getLogger(ModeloClient.class);
@@ -127,7 +126,7 @@ public class ModeloClient {
 
         FaixaRisco faixa;
         try {
-            faixa = faixaDe(r.faixaRisco());
+            faixa = FaixaRisco.de(r.faixaRisco());
         } catch (IllegalArgumentException e) {
             throw respostaInvalida("faixa de risco desconhecida");
         }
@@ -175,14 +174,6 @@ public class ModeloClient {
             // corpo fora do padrão: segue sem detalhes por campo
         }
         return erros;
-    }
-
-    /** Texto do contrato (BAIXO, MEDIO ou ALTO, sem acento) para o enum único FaixaRisco, do pacote model. */
-    private static FaixaRisco faixaDe(String valor) {
-        if (valor == null) {
-            throw new IllegalArgumentException("faixa de risco ausente");
-        }
-        return FaixaRisco.valueOf(valor.trim().toUpperCase(Locale.ROOT));
     }
 
     private static ModeloIndisponivelException respostaInvalida(String motivo) {

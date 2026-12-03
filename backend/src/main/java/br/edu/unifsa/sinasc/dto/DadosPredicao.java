@@ -25,14 +25,14 @@ public record DadosPredicao(
         Integer filhosVivos,
         Integer perdasFetais) {
 
-    /** Monta os dados para o serviço de IA a partir de um registro de análise (mesPreNatal vira mesInicioPrenatal). */
+    /** Monta os dados para o serviço de IA a partir de um registro de análise. */
     public static DadosPredicao de(RegistroAnalise registro) {
         return new DadosPredicao(
                 registro.getFaixaEtaria(),
                 registro.getEscolaridade(),
                 registro.getEstadoCivil(),
                 registro.getTipoGravidez(),
-                registro.getMesPreNatal(),
+                registro.getMesInicioPrenatal(),
                 registro.getGestacoesAnteriores(),
                 registro.getPartosNormais(),
                 registro.getPartosCesareos(),

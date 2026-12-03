@@ -18,7 +18,7 @@ class DadosPredicaoTest {
         registro.setEscolaridade(4);
         registro.setEstadoCivil(5);
         registro.setTipoGravidez(2);
-        registro.setMesPreNatal(7);
+        registro.setMesInicioPrenatal(7);
         registro.setGestacoesAnteriores(9);
         registro.setPartosNormais(3);
         registro.setPartosCesareos(1);
@@ -31,7 +31,7 @@ class DadosPredicaoTest {
         assertEquals(4, dados.escolaridade());
         assertEquals(5, dados.estadoCivil());
         assertEquals(2, dados.tipoGravidez());
-        assertEquals(7, dados.mesInicioPrenatal()); // no registro o campo se chama mesPreNatal
+        assertEquals(7, dados.mesInicioPrenatal());
         assertEquals(9, dados.gestacoesAnteriores());
         assertEquals(3, dados.partosNormais());
         assertEquals(1, dados.partosCesareos());

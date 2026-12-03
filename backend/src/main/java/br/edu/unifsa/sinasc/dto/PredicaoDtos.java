@@ -4,11 +4,8 @@ import java.time.Instant;
 
 import com.fasterxml.jackson.databind.JsonNode;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import br.edu.unifsa.sinasc.model.FaixaRisco;
 import br.edu.unifsa.sinasc.model.Predicao;
-import br.edu.unifsa.sinasc.model.StatusRevisao;
 
 public final class PredicaoDtos {
 
@@ -42,19 +39,5 @@ public final class PredicaoDtos {
                     revisaoSolicitada
             );
         }
-    }
-
-    public record RevisaoRequest(
-            @NotBlank(message = "o motivo da revisão é obrigatório")
-            @Size(max = 500, message = "o motivo deve ter no máximo 500 caracteres")
-            String motivo
-    ) {
-    }
-
-    public record RevisaoResponse(
-            Long predicaoId,
-            StatusRevisao status,
-            String motivo
-    ) {
     }
 }

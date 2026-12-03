@@ -45,6 +45,21 @@ public final class RevisaoDtos {
         }
     }
 
+    /** Pedido de revisão aberto pelo operador sobre uma predição dele. */
+    public record RevisaoRequest(
+            @NotBlank(message = "o motivo da revisão é obrigatório")
+            @Size(max = 500, message = "o motivo deve ter no máximo 500 caracteres")
+            String motivo
+    ) {
+    }
+
+    public record RevisaoResponse(
+            Long predicaoId,
+            StatusRevisao status,
+            String motivo
+    ) {
+    }
+
     /** Resposta do gestor/auditor ao pedido (LGPD, art. 20). */
     public record ConclusaoRequest(
             @NotBlank(message = "o parecer é obrigatório")

@@ -18,19 +18,18 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.edu.unifsa.sinasc.service.AuditoriaService;
 import br.edu.unifsa.sinasc.dto.PredicaoDtos.PredicaoResponse;
-import br.edu.unifsa.sinasc.dto.PredicaoDtos.RevisaoRequest;
-import br.edu.unifsa.sinasc.dto.PredicaoDtos.RevisaoResponse;
+import br.edu.unifsa.sinasc.dto.RevisaoDtos.RevisaoRequest;
+import br.edu.unifsa.sinasc.dto.RevisaoDtos.RevisaoResponse;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
 import br.edu.unifsa.sinasc.security.AuthUser;
 import br.edu.unifsa.sinasc.security.Permissoes;
+import br.edu.unifsa.sinasc.service.PredicaoService;
+import br.edu.unifsa.sinasc.service.RevisaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import br.edu.unifsa.sinasc.model.FaixaRisco;
-import br.edu.unifsa.sinasc.model.Predicao;
-import br.edu.unifsa.sinasc.service.PredicaoService;
 
 @RestController
 @RequestMapping("/api")
@@ -39,52 +38,30 @@ import br.edu.unifsa.sinasc.service.PredicaoService;
 public class PredicaoController {
 
     private final PredicaoService predicaoService;
-    private final AuditoriaService auditoriaService;
+    private final RevisaoService revisaoService;
 
-    public PredicaoController(
-            PredicaoService predicaoService,
-            AuditoriaService auditoriaService) {
+    public PredicaoController(PredicaoService predicaoService, RevisaoService revisaoService) {
         this.predicaoService = predicaoService;
-        this.auditoriaService = auditoriaService;
+        this.revisaoService = revisaoService;
     }
 
     @Operation(summary = "Gera uma predição para um registro de análise")
     @PostMapping("/registros/{registroId}/predicoes")
     @PreAuthorize(Permissoes.OPERADOR)
     @ResponseStatus(HttpStatus.CREATED)
-    public PredicaoResponse gerar(
-            @PathVariable Long registroId,
-            @AuthenticationPrincipal AuthUser logado) {
-
-        PredicaoResponse resposta =
-                predicaoService.gerar(registroId, logado);
-
-        auditoriaService.registrar(
-                logado.id(),
-                "PREDICAO_CRIAR",
-                "predicao/" + resposta.id());
-
-        return resposta;
+    public PredicaoResponse gerar(@PathVariable Long registroId,
+                                  @AuthenticationPrincipal AuthUser logado) {
+        return predicaoService.gerar(registroId, logado);
     }
 
     @Operation(summary = "Solicita revisão humana de uma predição")
     @PostMapping("/predicoes/{id}/revisao")
     @PreAuthorize(Permissoes.OPERADOR)
     @ResponseStatus(HttpStatus.CREATED)
-    public RevisaoResponse solicitarRevisao(
-            @PathVariable Long id,
-            @Valid @RequestBody RevisaoRequest request,
-            @AuthenticationPrincipal AuthUser logado) {
-
-        RevisaoResponse resposta =
-                predicaoService.solicitarRevisao(id, request.motivo(), logado);
-
-        auditoriaService.registrar(
-                logado.id(),
-                "REVISAO_SOLICITAR",
-                "predicao/" + id);
-
-        return resposta;
+    public RevisaoResponse solicitarRevisao(@PathVariable Long id,
+                                            @Valid @RequestBody RevisaoRequest dados,
+                                            @AuthenticationPrincipal AuthUser logado) {
+        return revisaoService.solicitar(id, dados.motivo(), logado);
     }
 
     @Operation(summary = "Lista predições com filtros")
@@ -95,17 +72,7 @@ public class PredicaoController {
             @RequestParam(required = false) FaixaRisco faixaRisco,
             @RequestParam(required = false) Instant inicio,
             @RequestParam(required = false) Instant fim,
-            @PageableDefault(
-                    size = 20,
-                    sort = "criadoEm",
-                    direction = Sort.Direction.DESC
-            ) Pageable pageable) {
-
-        return predicaoService.listar(
-                usuarioId,
-                faixaRisco,
-                inicio,
-                fim,
-                pageable);
+            @PageableDefault(size = 20, sort = "criadoEm", direction = Sort.Direction.DESC) Pageable pageable) {
+        return predicaoService.listar(usuarioId, faixaRisco, inicio, fim, pageable);
     }
 }

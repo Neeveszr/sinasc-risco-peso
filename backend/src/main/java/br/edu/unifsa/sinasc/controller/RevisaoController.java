@@ -16,15 +16,14 @@ import org.springframework.web.bind.annotation.RestController;
 
 import br.edu.unifsa.sinasc.dto.RevisaoDtos.ConclusaoRequest;
 import br.edu.unifsa.sinasc.dto.RevisaoDtos.RevisaoDetalhe;
-import br.edu.unifsa.sinasc.service.AuditoriaService;
+import br.edu.unifsa.sinasc.model.StatusRevisao;
 import br.edu.unifsa.sinasc.security.AuthUser;
 import br.edu.unifsa.sinasc.security.Permissoes;
+import br.edu.unifsa.sinasc.service.RevisaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import br.edu.unifsa.sinasc.model.StatusRevisao;
-import br.edu.unifsa.sinasc.service.RevisaoService;
 
 @RestController
 @RequestMapping("/api/revisoes")
@@ -33,11 +32,9 @@ import br.edu.unifsa.sinasc.service.RevisaoService;
 public class RevisaoController {
 
     private final RevisaoService revisaoService;
-    private final AuditoriaService auditoriaService;
 
-    public RevisaoController(RevisaoService revisaoService, AuditoriaService auditoriaService) {
+    public RevisaoController(RevisaoService revisaoService) {
         this.revisaoService = revisaoService;
-        this.auditoriaService = auditoriaService;
     }
 
     @Operation(summary = "Lista os pedidos de revisão, opcionalmente por situação")
@@ -55,8 +52,6 @@ public class RevisaoController {
     public RevisaoDetalhe concluir(@PathVariable Long id,
                                    @Valid @RequestBody ConclusaoRequest dados,
                                    @AuthenticationPrincipal AuthUser logado) {
-        RevisaoDetalhe resposta = revisaoService.concluir(id, dados.parecer(), logado);
-        auditoriaService.registrar(logado.id(), "REVISAO_CONCLUIR", "revisao/" + id);
-        return resposta;
+        return revisaoService.concluir(id, dados.parecer(), logado);
     }
 }

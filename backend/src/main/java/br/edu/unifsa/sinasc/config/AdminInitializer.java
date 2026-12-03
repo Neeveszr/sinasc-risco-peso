@@ -7,7 +7,6 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import br.edu.unifsa.sinasc.model.Perfil;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 import br.edu.unifsa.sinasc.service.UsuarioService;
 
@@ -52,7 +51,7 @@ public class AdminInitializer implements ApplicationRunner {
         if (usuarioRepository.existsByEmailIgnoreCase(email.trim())) {
             return;
         }
-        usuarioService.criar("Administrador", email, senha, Perfil.GESTOR_AUDITOR);
+        usuarioService.criarGestorInicial(email, senha);
         log.info("Gestor/auditor inicial criado: {}", email.trim());
     }
 }
