@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-import br.edu.unifsa.sinasc.model.Perfil;
 import io.jsonwebtoken.JwtException;
 
 class JwtServiceTest {
@@ -17,14 +16,14 @@ class JwtServiceTest {
     void geraTokenELeOIdDoUsuario() {
         JwtService jwt = new JwtService(SEGREDO, 5);
 
-        String token = jwt.gerar(42L, "ana@exemplo.com", Perfil.OPERADOR);
+        String token = jwt.gerar(42L);
 
         assertEquals(Long.valueOf(42L), jwt.lerUsuarioId(token));
     }
 
     @Test
     void rejeitaTokenAssinadoComOutraChave() {
-        String token = new JwtService(OUTRO_SEGREDO, 5).gerar(1L, "a@b.com", Perfil.OPERADOR);
+        String token = new JwtService(OUTRO_SEGREDO, 5).gerar(1L);
 
         assertThrows(JwtException.class, () -> new JwtService(SEGREDO, 5).lerUsuarioId(token));
     }
@@ -32,7 +31,7 @@ class JwtServiceTest {
     @Test
     void rejeitaTokenExpirado() {
         JwtService jwt = new JwtService(SEGREDO, -1);
-        String token = jwt.gerar(1L, "a@b.com", Perfil.OPERADOR);
+        String token = jwt.gerar(1L);
 
         assertThrows(JwtException.class, () -> jwt.lerUsuarioId(token));
     }

@@ -1,6 +1,7 @@
 
 package br.edu.unifsa.sinasc.api;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -24,7 +25,6 @@ import br.edu.unifsa.sinasc.dto.FatorExplicacao;
 import br.edu.unifsa.sinasc.service.ModeloClient;
 import br.edu.unifsa.sinasc.dto.ResultadoModelo;
 import br.edu.unifsa.sinasc.model.Perfil;
-import br.edu.unifsa.sinasc.model.Predicao;
 
 class PredicaoTest extends ApiTestBase {
 
@@ -137,8 +137,8 @@ class PredicaoTest extends ApiTestBase {
         Long predicaoId = criarPredicao(token);
 
         List<String> acoes = logs().stream().map(log -> (String) log.get("acao")).toList();
-        org.junit.jupiter.api.Assertions.assertEquals(List.of("LOGIN", "REGISTRO_CRIAR", "PREDICAO_CRIAR"), acoes);
-        org.junit.jupiter.api.Assertions.assertEquals("predicao/" + predicaoId, logs().get(2).get("recurso"));
+        assertEquals(List.of("LOGIN", "REGISTRO_CRIAR", "PREDICAO_CRIAR"), acoes);
+        assertEquals("predicao/" + predicaoId, logs().get(2).get("recurso"));
     }
 
     @Test
@@ -170,7 +170,7 @@ class PredicaoTest extends ApiTestBase {
                 "REVISAO_SOLICITAR",
                 "predicao/" + predicaoId);
 
-        org.junit.jupiter.api.Assertions.assertEquals(1, quantidade);
+        assertEquals(1, quantidade);
     }
 
     @Test

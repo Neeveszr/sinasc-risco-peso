@@ -1,4 +1,4 @@
-"""Carrega o modelo do Marcus e devolve score, faixa e fatores (SHAP)."""
+"""Carrega o modelo de ml/artifacts e devolve score, faixa e fatores (SHAP)."""
 import json
 import sys
 from pathlib import Path
@@ -54,11 +54,8 @@ class Preditor:
         return "ALTO"
 
     def _shap_classe_positiva(self, x_transformado) -> np.ndarray:
-        valores = self.explainer.shap_values(x_transformado)
-        if isinstance(valores, list):          # versões antigas do shap
-            return np.asarray(valores[1])[0]
-        valores = np.asarray(valores)
-        return valores[0, :, 1] if valores.ndim == 3 else valores[0]
+        # Com a Random Forest, o shap devolve (amostras, colunas, classes): pega a classe 1 (baixo peso).
+        return np.asarray(self.explainer.shap_values(x_transformado))[0, :, 1]
 
     def prever(self, dados: dict) -> dict:
         entrada = pd.DataFrame([dados])

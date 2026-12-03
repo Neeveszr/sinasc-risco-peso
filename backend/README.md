@@ -34,7 +34,6 @@ Copie `.env.example` para `.env` (não vai para o Git) e preencha. O `.env.examp
 | `DB_USER` / `DB_PASSWORD` | não | Padrão `sinasc` / `sinasc` |
 | `JWT_EXPIRATION_MINUTES` | não | Padrão `120` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | não | Cria o primeiro gestor/auditor (senha de 8 a 72 caracteres, de verdade: valores de exemplo são ignorados). **Sem isso ninguém cria contas** |
-| `CORS_ORIGINS` | não | Origens liberadas para chamadas do navegador, separadas por vírgula. O front Streamlit chama a API pelo servidor e não depende disso |
 | `MODEL_SERVICE_URL` | não | Padrão `http://localhost:8000` |
 | `MODEL_SERVICE_TIMEOUT` | não | Espera pelo serviço do modelo, em segundos. Padrão `10` |
 
@@ -99,7 +98,7 @@ As variáveis carregadas valem só naquela janela do PowerShell: se abrir outra,
 
 ### Com Docker (tudo junto)
 
-O `docker-compose.yml` da raiz já prevê o serviço `api` (`build: ./backend`). O `Dockerfile` está em `backend/Dockerfile`. Para o serviço `api` funcionar, passe também `ADMIN_EMAIL`, `ADMIN_PASSWORD` e `CORS_ORIGINS` no `environment`, além de `DB_URL`, `MODEL_SERVICE_URL` e `JWT_SECRET`.
+Na raiz do repositório, `docker compose up --build` sobe o banco, o serviço de IA, a API (`backend/Dockerfile`) e o front. O compose já passa as variáveis da API; basta preencher `JWT_SECRET`, `ADMIN_EMAIL` e `ADMIN_PASSWORD` no `.env` da raiz.
 
 ## Autenticação e perfis
 

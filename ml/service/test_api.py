@@ -10,7 +10,7 @@ VALIDA = {
     "QTDGESTANT": 1, "QTDPARTNOR": 1, "QTDPARTCES": 0,
     "QTDFILVIVO": 1, "QTDFILMORT": 0, "MESPRENAT": 2,
 }
-# Registro fictício do teste do Marcus (ml/tests/teste_inferencia.py)
+# Registro fictício de ml/tests/teste_inferencia.py
 REGISTRO_MARCUS = {
     "FxEtPartur": "25-29", "ESTCIVMAE": 2, "ESCMAE2010": 4, "GRAVIDEZ": 1,
     "QTDGESTANT": 2, "QTDPARTNOR": 1, "QTDPARTCES": 1,

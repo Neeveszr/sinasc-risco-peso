@@ -22,7 +22,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import br.edu.unifsa.sinasc.model.Perfil;
 import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
-import br.edu.unifsa.sinasc.model.Predicao;
 
 /**
  * Base dos testes de integração: sobe a API inteira (com segurança e JWT) em memória.

@@ -21,8 +21,7 @@ spring:
     enabled: true
   jackson:
     deserialization:
-      # Campo desconhecido no JSON vira erro 400 (ex.: tentar enviar "peso" na predição
-      # ou um campo que não existe no cadastro).
+      # Campo desconhecido no JSON vira erro 400 (ex.: enviar "peso" no cadastro do registro).
       fail-on-unknown-properties: true
   data:
     web:
@@ -34,14 +33,12 @@ app:
     # Obrigatória (sem valor padrão de propósito) e com pelo menos 32 caracteres.
     secret: ${JWT_SECRET}
     expiration-minutes: ${JWT_EXPIRATION_MINUTES:120}
-  cors:
-    allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:5173}
   admin:
     # Opcional: cria um gestor/auditor inicial se ainda não existir.
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}
   model-service:
-    # Usada pela parte do Carlos (chamada ao POST /predict).
+    # Serviço de IA (POST /predict).
     url: ${MODEL_SERVICE_URL:http://localhost:8000}
     timeout-seconds: ${MODEL_SERVICE_TIMEOUT:10}
 
