@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
-import br.edu.unifsa.sinasc.entity.RegistroAnalise;
+import br.edu.unifsa.sinasc.model.RegistroAnalise;
 
 public final class RegistroAnaliseDtos {
 

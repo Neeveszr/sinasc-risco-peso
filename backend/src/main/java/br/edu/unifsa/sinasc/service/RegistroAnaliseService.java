@@ -11,11 +11,11 @@ import org.springframework.web.server.ResponseStatusException;
 import br.edu.unifsa.sinasc.exception.ConflitoException;
 import br.edu.unifsa.sinasc.exception.RecursoNaoEncontradoException;
 import br.edu.unifsa.sinasc.security.AuthUser;
-import br.edu.unifsa.sinasc.entity.Perfil;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.Perfil;
+import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 import br.edu.unifsa.sinasc.dto.RegistroAnaliseDtos.RegistroRequest;
-import br.edu.unifsa.sinasc.entity.RegistroAnalise;
+import br.edu.unifsa.sinasc.model.RegistroAnalise;
 import br.edu.unifsa.sinasc.repository.PredicaoRepository;
 import br.edu.unifsa.sinasc.repository.RegistroAnaliseRepository;
 

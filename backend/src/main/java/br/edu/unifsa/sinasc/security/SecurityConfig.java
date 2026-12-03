@@ -23,7 +23,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 import jakarta.servlet.http.HttpServletResponse;
-import br.edu.unifsa.sinasc.entity.Perfil;
+import br.edu.unifsa.sinasc.model.Perfil;
 
 @Configuration
 @EnableMethodSecurity

@@ -1,4 +1,4 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.service;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -27,7 +27,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
+import br.edu.unifsa.sinasc.dto.DadosPredicao;
+import br.edu.unifsa.sinasc.dto.FatorExplicacao;
+import br.edu.unifsa.sinasc.dto.ResultadoModelo;
+import br.edu.unifsa.sinasc.model.CampoModelo;
+import br.edu.unifsa.sinasc.model.Direcao;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
 import br.edu.unifsa.sinasc.exception.ModeloEntradaInvalidaException;
 import br.edu.unifsa.sinasc.exception.ModeloEntradaInvalidaException.ErroCampo;
 import br.edu.unifsa.sinasc.exception.ModeloIndisponivelException;
@@ -172,7 +177,7 @@ public class ModeloClient {
         return erros;
     }
 
-    /** Texto do contrato (BAIXO, MEDIO ou ALTO, sem acento) para o enum único FaixaRisco, do pacote analise. */
+    /** Texto do contrato (BAIXO, MEDIO ou ALTO, sem acento) para o enum único FaixaRisco, do pacote model. */
     private static FaixaRisco faixaDe(String valor) {
         if (valor == null) {
             throw new IllegalArgumentException("faixa de risco ausente");

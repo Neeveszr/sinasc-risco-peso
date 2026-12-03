@@ -7,8 +7,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import br.edu.unifsa.sinasc.config.ValoresDeExemplo;
-import br.edu.unifsa.sinasc.entity.Perfil;
+import br.edu.unifsa.sinasc.model.Perfil;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 import br.edu.unifsa.sinasc.service.UsuarioService;
 

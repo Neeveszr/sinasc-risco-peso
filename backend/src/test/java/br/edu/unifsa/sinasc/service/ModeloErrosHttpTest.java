@@ -1,4 +1,4 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.service;
 
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
@@ -23,8 +23,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
+import br.edu.unifsa.sinasc.dto.DadosPredicao;
+import br.edu.unifsa.sinasc.dto.ResultadoModelo;
 import br.edu.unifsa.sinasc.exception.GlobalExceptionHandler;
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
 
 /**
  * Como os erros do serviço de IA chegam a quem chama a API: 503 e 422 no formato padrão (problem+json).

@@ -2,8 +2,8 @@ package br.edu.unifsa.sinasc.dto;
 
 import java.time.Instant;
 
-import br.edu.unifsa.sinasc.entity.Usuario;
-import br.edu.unifsa.sinasc.entity.LogAcesso;
+import br.edu.unifsa.sinasc.model.Usuario;
+import br.edu.unifsa.sinasc.model.LogAcesso;
 
 /**
  * usuarioId e usuarioEmail ficam nulos quando a tentativa foi com um e-mail que não existe;

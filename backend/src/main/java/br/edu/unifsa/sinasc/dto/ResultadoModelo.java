@@ -1,8 +1,8 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.dto;
 
 import java.util.List;
 
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
 
 /**
  * Resposta do serviço de IA, já validada e convertida.

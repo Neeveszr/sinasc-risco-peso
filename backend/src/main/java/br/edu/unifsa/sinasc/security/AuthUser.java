@@ -1,6 +1,6 @@
 package br.edu.unifsa.sinasc.security;
 
-import br.edu.unifsa.sinasc.entity.Perfil;
+import br.edu.unifsa.sinasc.model.Perfil;
 
 /**
  * Usuário autenticado na requisição atual. Qualquer controller pode recebê-lo assim:

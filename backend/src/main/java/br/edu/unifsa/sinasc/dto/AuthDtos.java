@@ -3,7 +3,7 @@ package br.edu.unifsa.sinasc.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.Usuario;
 
 /** Entradas e saídas de /api/auth. */
 public final class AuthDtos {

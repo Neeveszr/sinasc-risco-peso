@@ -1,11 +1,11 @@
-package br.edu.unifsa.sinasc.modelo;
+package br.edu.unifsa.sinasc.dto;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
-import br.edu.unifsa.sinasc.entity.RegistroAnalise;
+import br.edu.unifsa.sinasc.model.RegistroAnalise;
 
 /** DadosPredicao.de(RegistroAnalise): cada campo do registro vai para o campo certo. */
 class DadosPredicaoTest {

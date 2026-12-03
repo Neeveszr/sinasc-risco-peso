@@ -13,9 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import br.edu.unifsa.sinasc.repository.UsuarioRepository;
 import jakarta.persistence.criteria.Predicate;
 import br.edu.unifsa.sinasc.dto.LogAcessoResponse;
-import br.edu.unifsa.sinasc.entity.LogAcesso;
-import br.edu.unifsa.sinasc.entity.Predicao;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.LogAcesso;
+import br.edu.unifsa.sinasc.model.Predicao;
+import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.repository.LogAcessoRepository;
 
 /**

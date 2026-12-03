@@ -28,8 +28,8 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
-import br.edu.unifsa.sinasc.entity.Predicao;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
+import br.edu.unifsa.sinasc.model.Predicao;
 import br.edu.unifsa.sinasc.service.PredicaoService;
 
 @RestController

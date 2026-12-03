@@ -7,8 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
-import br.edu.unifsa.sinasc.entity.Perfil;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.Perfil;
+import br.edu.unifsa.sinasc.model.Usuario;
 
 /** Entradas e saídas de /api/usuarios. A senha (ou o hash) nunca aparece nas respostas. */
 public final class UsuarioDtos {

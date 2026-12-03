@@ -17,14 +17,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 
-import br.edu.unifsa.sinasc.entity.FaixaRisco;
-import br.edu.unifsa.sinasc.modelo.DadosPredicao;
-import br.edu.unifsa.sinasc.modelo.Direcao;
-import br.edu.unifsa.sinasc.modelo.FatorExplicacao;
-import br.edu.unifsa.sinasc.modelo.ModeloClient;
-import br.edu.unifsa.sinasc.modelo.ResultadoModelo;
-import br.edu.unifsa.sinasc.entity.Perfil;
-import br.edu.unifsa.sinasc.entity.Predicao;
+import br.edu.unifsa.sinasc.model.FaixaRisco;
+import br.edu.unifsa.sinasc.dto.DadosPredicao;
+import br.edu.unifsa.sinasc.model.Direcao;
+import br.edu.unifsa.sinasc.dto.FatorExplicacao;
+import br.edu.unifsa.sinasc.service.ModeloClient;
+import br.edu.unifsa.sinasc.dto.ResultadoModelo;
+import br.edu.unifsa.sinasc.model.Perfil;
+import br.edu.unifsa.sinasc.model.Predicao;
 
 /** Fila de revisões do gestor/auditor e listagem do histórico de predições. */
 class RevisaoTest extends ApiTestBase {

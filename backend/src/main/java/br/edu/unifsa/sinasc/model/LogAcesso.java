@@ -1,8 +1,7 @@
-package br.edu.unifsa.sinasc.entity;
+package br.edu.unifsa.sinasc.model;
 
 import java.time.Instant;
 
-import br.edu.unifsa.sinasc.entity.Usuario;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

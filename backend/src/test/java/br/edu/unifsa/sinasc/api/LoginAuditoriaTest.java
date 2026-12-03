@@ -16,8 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 
 import br.edu.unifsa.sinasc.security.AuthUser;
-import br.edu.unifsa.sinasc.entity.Perfil;
-import br.edu.unifsa.sinasc.entity.Usuario;
+import br.edu.unifsa.sinasc.model.Perfil;
+import br.edu.unifsa.sinasc.model.Usuario;
 import br.edu.unifsa.sinasc.service.UsuarioService;
 
 /** Falhas de login (401 + LOGIN_FALHA com o motivo certo) e filtros de GET /api/auditoria/acessos. */

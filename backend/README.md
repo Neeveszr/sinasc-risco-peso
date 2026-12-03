@@ -163,7 +163,22 @@ Formato RFC 7807 (`application/problem+json`): `title`, `status`, `detail`. Falh
 
 ## Organização do código
 
-- **Pacotes:** `usuario` (login, usuários e perfis), `security` (JWT e permissões), `auditoria` (registro de acessos), `analise` (registros, predições e revisões), `modelo` (cliente do serviço de IA), `exception` (erros padronizados) e `config`.
+Arquitetura em camadas. Uma requisição passa por **controller → service → repository**, e cada camada fica num pacote:
+
+```
+br.edu.unifsa.sinasc
+├── controller   recebe as requisições HTTP e devolve as respostas (Auth, Usuario, RegistroAnalise, Predicao, Revisao, Auditoria)
+├── service      regras de negócio; o ModeloClient é o service que chama o serviço de IA
+├── repository   acesso ao banco (Spring Data JPA)
+├── model        entidades do banco (Usuario, RegistroAnalise, Predicao, RevisaoHumana, LogAcesso) e enums
+├── dto          dados de entrada e saída da API e do serviço de IA
+├── security     JWT, filtro de autenticação e permissões por perfil
+├── exception    exceções e respostas de erro padronizadas
+└── config       Swagger, criação do gestor inicial e valores de exemplo
+```
+
+O controller não acessa o repository direto: sempre passa pelo service.
+
 - **Usuário logado:** `@AuthenticationPrincipal AuthUser logado` no controller (`logado.id()`, `logado.perfil()`).
 - **Perfis nas rotas:** `@PreAuthorize(Permissoes.OPERADOR)` ou `@PreAuthorize(Permissoes.GESTOR_AUDITOR)`, definidos num ponto único (`security/Permissoes.java`).
 - **Auditoria:** `auditoriaService.registrar(logado.id(), "PREDICAO_CRIAR", "predicao/" + id)`, sem dados pessoais no texto.
@@ -183,14 +198,14 @@ Declarado na seção 9 do [README](../README.md) da raiz.
 
 ## Serviço de IA (`ModeloClient`)
 
-Cliente HTTP do serviço Python (FastAPI), `POST /predict`. Contrato em [`ml/contrato_predict.md`](../ml/contrato_predict.md) e [`governanca/saida/06_contrato_entrada_api.json`](../governanca/saida/06_contrato_entrada_api.json). Fica no pacote `modelo`.
+Cliente HTTP do serviço Python (FastAPI), `POST /predict`. Contrato em [`ml/contrato_predict.md`](../ml/contrato_predict.md) e [`governanca/saida/06_contrato_entrada_api.json`](../governanca/saida/06_contrato_entrada_api.json). Fica em `service/ModeloClient.java`.
 
 ```java
 ResultadoModelo resultado = modeloClient.prever(dados);   // dados: DadosPredicao
 ```
 
 - **Configuração:** `MODEL_SERVICE_URL` (padrão `http://localhost:8000`) e `MODEL_SERVICE_TIMEOUT` (segundos, padrão 10).
-- **Entrada (`DadosPredicao`):** campos em camelCase, como o front envia. O cliente converte para os nomes do SINASC e envia os 10 atributos, com `null` onde não há valor. O `DadosPredicao` não valida: a validação da entrada é feita uma única vez, no `RegistroRequest` (pacote `analise`). Para montar os dados a partir de um registro salvo, use `DadosPredicao.de(registro)`.
+- **Entrada (`DadosPredicao`):** campos em camelCase, como o front envia. O cliente converte para os nomes do SINASC e envia os 10 atributos, com `null` onde não há valor. O `DadosPredicao` não valida: a validação da entrada é feita uma única vez, no `RegistroRequest` (pacote `dto`). Para montar os dados a partir de um registro salvo, use `DadosPredicao.de(registro)`.
 - **Saída (`ResultadoModelo`):** `score` (de 0 a 1; não é uma probabilidade calibrada, não apresente como chance), `faixaRisco` (`BAIXO`, `MEDIO`, `ALTO`), `fatores` (os 3 principais) e `versaoModelo`. Cada fator traz `campo` (camelCase), `rotulo` (português), `valor`, `impacto` e `direcao` (`AUMENTA` ou `REDUZ`).
 - **Não mostre o `impacto` como percentual:** ele está em pontos de score. Use só para ordenar os fatores e, junto com a `direcao`, indicar o efeito.
 
