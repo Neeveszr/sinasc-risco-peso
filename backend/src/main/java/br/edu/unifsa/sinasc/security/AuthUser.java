@@ -8,5 +8,5 @@ import br.edu.unifsa.sinasc.model.Perfil;
  * public X metodo(@AuthenticationPrincipal AuthUser logado) { ... logado.id() ... }
  * </pre>
  */
-public record AuthUser(Long id, String email, Perfil perfil) {
+public record AuthUser(Long id, Perfil perfil) {
 }

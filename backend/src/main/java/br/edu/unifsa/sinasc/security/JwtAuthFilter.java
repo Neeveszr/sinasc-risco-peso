@@ -44,7 +44,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 usuarioRepository.findById(id)
                         .filter(u -> u.isAtivo())
                         .ifPresent(u -> {
-                            AuthUser principal = new AuthUser(u.getId(), u.getEmail(), u.getPerfil());
+                            AuthUser principal = new AuthUser(u.getId(), u.getPerfil());
                             UsernamePasswordAuthenticationToken autenticacao =
                                     new UsernamePasswordAuthenticationToken(
                                             principal,

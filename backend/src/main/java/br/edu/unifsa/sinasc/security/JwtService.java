@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import br.edu.unifsa.sinasc.config.ValoresDeExemplo;
-import br.edu.unifsa.sinasc.model.Perfil;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -38,12 +37,11 @@ public class JwtService {
         this.expiracaoMinutos = expiracaoMinutos;
     }
 
-    public String gerar(Long usuarioId, String email, Perfil perfil) {
+    /** O token leva só o id do usuário: perfil e situação da conta são lidos do banco a cada requisição. */
+    public String gerar(Long usuarioId) {
         Instant agora = Instant.now();
         return Jwts.builder()
                 .subject(String.valueOf(usuarioId))
-                .claim("email", email)
-                .claim("perfil", perfil.name())
                 .issuedAt(Date.from(agora))
                 .expiration(Date.from(agora.plus(expiracaoMinutos, ChronoUnit.MINUTES)))
                 .signWith(chave)

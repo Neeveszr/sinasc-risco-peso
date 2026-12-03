@@ -58,7 +58,7 @@ public class AuthService {
 
         auditoriaService.registrar(usuario.getId(), AuditoriaService.ACAO_LOGIN, "auth");
 
-        String token = jwtService.gerar(usuario.getId(), usuario.getEmail(), usuario.getPerfil());
+        String token = jwtService.gerar(usuario.getId());
         return new TokenResponse(token, "Bearer", jwtService.getExpiracaoMinutos(), UsuarioResponse.de(usuario));
     }
 }
