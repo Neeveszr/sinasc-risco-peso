@@ -1,12 +1,39 @@
-# sinasc-risco-peso
+# SINASC: risco de baixo peso ao nascer
 
-Sistema de apoio à decisão para UBS: alerta o risco de **baixo peso ao nascer** com base nos dados do SINASC (município de São Paulo), com IA explicável, governança de dados conforme a LGPD e API em Spring Boot.
+Sistema que ajuda equipes de UBS a priorizar o acompanhamento pré-natal: mostra a faixa de risco de **baixo peso ao nascer** e os fatores que mais pesaram em cada avaliação. Usa dados abertos do SINASC (município de São Paulo).
 
-> Trabalho Final Integrado — Inteligência Artificial · Governança de Dados · Desenvolvimento Back-end (UNIFSA, Engenharia de Software).
-> **Contexto 4, Variante A.**
+**[Abrir o sistema](https://sinasc-front.onrender.com)** · **[API (Swagger)](https://sinasc-api.onrender.com/swagger-ui.html)**
+(plano gratuito: depois de 15 minutos sem uso, o primeiro acesso pode levar mais de 1 minuto)
 
-**Sistema publicado:** https://sinasc-front.onrender.com · API (Swagger): https://sinasc-api.onrender.com/swagger-ui.html
-(plano gratuito: o primeiro acesso depois de 15 minutos sem uso leva cerca de 1 minuto).
+![Demonstração: preenchimento do formulário, resultado com a faixa de risco e tela de auditoria](docs/imagens/demo.gif)
+
+*Telas em modo demonstração: os resultados são fictícios e não vêm do modelo.*
+
+- **Modelo:** Random Forest treinado com 96.624 registros de nascimentos.
+- **Resultado no teste:** encontra cerca de 74% dos casos de baixo peso (recall), com muitos alarmes falsos: só cerca de 1 em cada 8 alertas é um caso real.
+- **Stack:** scikit-learn, FastAPI, Spring Boot, PostgreSQL, Streamlit e Docker.
+- **Governança:** perfis de acesso, auditoria, explicação dos fatores e revisão humana, seguindo a LGPD.
+
+> Apoio à priorização. **Não serve para diagnóstico nem triagem clínica** ([limitações](#5-limitações)).
+
+<details>
+<summary>Ver as telas em tamanho maior</summary>
+
+**Nova predição**
+
+![Formulário de nova predição com os dados do pré-natal](docs/imagens/nova-predicao.png)
+
+**Resultado**
+
+![Resultado com a faixa de risco, a pontuação e os fatores que mais pesaram](docs/imagens/resultado.png)
+
+**Auditoria**
+
+![Tela de auditoria com o histórico de predições e os pedidos de revisão](docs/imagens/auditoria.png)
+
+</details>
+
+Trabalho Final Integrado de Inteligência Artificial, Governança de Dados e Desenvolvimento Back-end (UNIFSA, Engenharia de Software). Contexto 4, Variante A.
 
 ## 1. Problema e usuário
 
